@@ -1,0 +1,237 @@
+"use client";
+
+/**
+ * CommerceGraph — Premium 3D particle constellation for the hero background.
+ *
+ * 136 particles in 3 tiers (hub / medium / ambient) connected by a
+ * network of lines, with bloom post-processing for glow.
+ *
+ * - InstancedMesh for single-draw-call performance
+ * - Pre-allocated buffers for zero-GC animation loop
+ * - Smooth mouse parallax
+ * - Hub nodes pulse and glow brighter
+ * - Respects prefers-reduced-motion
+ */
+
+import { Canvas, useFrame } from "@react-three/fiber";
+import { Suspense, useEffect, useMemo, useRef } from "react";
+import * as THREE from "three";
+import { useReducedMotion } from "framer-motion";
+import { EffectComposer, Bloom } from "@react-three/postprocessing";
+
+// ── Config ──────────────────────────────────────────────────
+const ACCENT = new THREE.Color("#a8ff3e");
+
+const TIERS = [
+  { count: 8, radius: 0.055, spread: [2.2, 1.8, 1.2] as const },
+  { count: 28, radius: 0.028, spread: [3.5, 2.6, 1.8] as const },
+  { count: 100, radius: 0.014, spread: [5.0, 3.5, 2.5] as const },
+];
+
+const TOTAL = TIERS.reduce((s, t) => s + t.count, 0); // 136
+const HUB_COUNT = TIERS[0].count;
+const MID_END = HUB_COUNT + TIERS[1].count;
+
+// Deterministic hash — same layout every mount
+function hash(n: number) {
+  return ((Math.sin(n * 127.1 + n * 311.7) * 43758.5453) % 1 + 1) % 1;
+}
+
+// ── Particle data (computed once) ───────────────────────────
+interface Particle {
+  bx: number; by: number; bz: number;
+  phase: number;
+  speed: number;
+  amp: number;
+  scale: number;
+}
+
+function generateParticles(): Particle[] {
+  const out: Particle[] = [];
+  let idx = 0;
+  const baseRadius = TIERS[2].radius;
+
+  for (const tier of TIERS) {
+    const [sx, sy, sz] = tier.spread;
+    const scale = tier.radius / baseRadius;
+
+    for (let i = 0; i < tier.count; i++) {
+      const s = idx * 7;
+      const theta = hash(s + 1) * Math.PI * 2;
+      const phi = Math.acos(2 * hash(s + 2) - 1);
+      const r = Math.cbrt(hash(s + 3)); // uniform volume distribution
+
+      out.push({
+        bx: r * sx * Math.sin(phi) * Math.cos(theta),
+        by: r * sy * Math.sin(phi) * Math.sin(theta),
+        bz: r * sz * Math.cos(phi),
+        phase: hash(s + 4) * Math.PI * 2,
+        speed: 0.12 + hash(s + 5) * 0.28,
+        amp: 0.06 + hash(s + 6) * 0.14,
+        scale,
+      });
+      idx++;
+    }
+  }
+  return out;
+}
+
+function generateConnections(particles: Particle[]): [number, number][] {
+  const conns: [number, number][] = [];
+
+  // Hub ring
+  for (let i = 0; i < HUB_COUNT; i++) conns.push([i, (i + 1) % HUB_COUNT]);
+  // Hub cross-links
+  conns.push([0, 3], [1, 5], [2, 6], [4, 7]);
+
+  // Each hub → nearest medium node
+  for (let i = 0; i < HUB_COUNT; i++) {
+    let bestIdx = HUB_COUNT;
+    let bestD = Infinity;
+    for (let j = HUB_COUNT; j < MID_END; j++) {
+      const dx = particles[i].bx - particles[j].bx;
+      const dy = particles[i].by - particles[j].by;
+      const dz = particles[i].bz - particles[j].bz;
+      const d = dx * dx + dy * dy + dz * dz;
+      if (d < bestD) { bestD = d; bestIdx = j; }
+    }
+    conns.push([i, bestIdx]);
+  }
+
+  return conns;
+}
+
+// ── Scene ───────────────────────────────────────────────────
+
+function ParticleField() {
+  const meshRef = useRef<THREE.InstancedMesh>(null!);
+  const groupRef = useRef<THREE.Group>(null!);
+
+  const particles = useMemo(generateParticles, []);
+  const connections = useMemo(() => generateConnections(particles), [particles]);
+
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+  const mouse = useRef({ x: 0, y: 0 });
+
+  // Pre-allocated buffers (zero GC in animation loop)
+  const currentPos = useMemo(() => new Float32Array(TOTAL * 3), []);
+  const lineArr = useMemo(() => new Float32Array(connections.length * 6), [connections]);
+  const lineGeo = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(lineArr, 3));
+    return g;
+  }, [lineArr]);
+
+  // Per-instance HDR colors for bloom hierarchy
+  useEffect(() => {
+    const m = meshRef.current;
+    if (!m) return;
+    for (let i = 0; i < TOTAL; i++) {
+      const c = new THREE.Color();
+      if (i < HUB_COUNT) c.copy(ACCENT).multiplyScalar(2.0);       // bright → strong bloom
+      else if (i < MID_END) c.copy(ACCENT).multiplyScalar(1.0);    // accent
+      else c.copy(ACCENT).multiplyScalar(0.5);                     // dim → subtle bloom
+      m.setColorAt(i, c);
+    }
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+  }, []);
+
+  useEffect(() => () => { lineGeo.dispose(); }, [lineGeo]);
+
+  useFrame(({ clock, pointer }) => {
+    const t = clock.elapsedTime;
+
+    // Smooth mouse follow
+    mouse.current.x += (pointer.x * 1.2 - mouse.current.x) * 0.025;
+    mouse.current.y += (pointer.y * 1.2 - mouse.current.y) * 0.025;
+    const mx = mouse.current.x;
+    const my = mouse.current.y;
+
+    // Slow scene rotation
+    groupRef.current.rotation.y = t * 0.05;
+    groupRef.current.rotation.x = Math.sin(t * 0.03) * 0.04;
+
+    // Update instances
+    for (let i = 0; i < TOTAL; i++) {
+      const p = particles[i];
+
+      // Floating drift
+      const fx = Math.sin(t * p.speed + p.phase) * p.amp;
+      const fy = Math.cos(t * p.speed * 0.7 + p.phase * 1.3) * p.amp;
+      const fz = Math.sin(t * p.speed * 0.5 + p.phase * 0.7) * p.amp * 0.6;
+
+      // Mouse influence — strongest on hubs
+      const mi = i < HUB_COUNT ? 0.35 : i < MID_END ? 0.18 : 0.08;
+
+      const x = p.bx + fx + mx * mi;
+      const y = p.by + fy + my * mi;
+      const z = p.bz + fz;
+
+      currentPos[i * 3] = x;
+      currentPos[i * 3 + 1] = y;
+      currentPos[i * 3 + 2] = z;
+
+      // Hub pulse
+      const s = i < HUB_COUNT
+        ? p.scale * (1 + Math.sin(t * 1.2 + p.phase) * 0.25)
+        : p.scale;
+
+      dummy.position.set(x, y, z);
+      dummy.scale.setScalar(s);
+      dummy.updateMatrix();
+      meshRef.current.setMatrixAt(i, dummy.matrix);
+    }
+    meshRef.current.instanceMatrix.needsUpdate = true;
+
+    // Update connection lines
+    for (let c = 0; c < connections.length; c++) {
+      const [a, b] = connections[c];
+      lineArr[c * 6] = currentPos[a * 3];
+      lineArr[c * 6 + 1] = currentPos[a * 3 + 1];
+      lineArr[c * 6 + 2] = currentPos[a * 3 + 2];
+      lineArr[c * 6 + 3] = currentPos[b * 3];
+      lineArr[c * 6 + 4] = currentPos[b * 3 + 1];
+      lineArr[c * 6 + 5] = currentPos[b * 3 + 2];
+    }
+    lineGeo.attributes.position.needsUpdate = true;
+  });
+
+  return (
+    <group ref={groupRef} position={[1, 0, 0]}>
+      <instancedMesh ref={meshRef} args={[undefined, undefined, TOTAL]}>
+        <sphereGeometry args={[TIERS[2].radius, 8, 8]} />
+        <meshBasicMaterial color="#ffffff" toneMapped={false} />
+      </instancedMesh>
+      <lineSegments geometry={lineGeo}>
+        <lineBasicMaterial color={ACCENT} transparent opacity={0.07} toneMapped={false} />
+      </lineSegments>
+    </group>
+  );
+}
+
+// ── Export ───────────────────────────────────────────────────
+
+export function CommerceGraph() {
+  const reduce = useReducedMotion();
+  if (reduce) return null;
+
+  return (
+    <Canvas
+      camera={{ position: [0, 0, 7], fov: 50 }}
+      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      dpr={[1, 1.5]}
+    >
+      <Suspense fallback={null}>
+        <ParticleField />
+      </Suspense>
+      <EffectComposer>
+        <Bloom
+          intensity={1.5}
+          luminanceThreshold={0.2}
+          luminanceSmoothing={0.5}
+          mipmapBlur
+        />
+      </EffectComposer>
+    </Canvas>
+  );
+}
