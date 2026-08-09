@@ -4,20 +4,29 @@
  * CommerceGraph — Premium 3D particle constellation for the hero background.
  *
  * 136 particles in 3 tiers (hub / medium / ambient) connected by a
- * network of lines, with bloom post-processing for glow.
+ * network of lines, with bloom + chromatic aberration + vignette post-processing.
  *
+ * Features:
  * - InstancedMesh for single-draw-call performance
  * - Pre-allocated buffers for zero-GC animation loop
- * - Smooth mouse parallax
+ * - Smooth mouse parallax + cursor glow light
+ * - Scroll-reactive particle dispersion (dissolves on scroll)
+ * - Sparkles ambient layer
  * - Hub nodes pulse and glow brighter
  * - Respects prefers-reduced-motion
  */
 
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Sparkles } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { useReducedMotion } from "framer-motion";
-import { EffectComposer, Bloom } from "@react-three/postprocessing";
+import { useReducedMotion, type MotionValue } from "framer-motion";
+import {
+  EffectComposer,
+  Bloom,
+  ChromaticAberration,
+  Vignette,
+} from "@react-three/postprocessing";
 
 // ── Config ──────────────────────────────────────────────────
 const ACCENT = new THREE.Color("#a8ff3e");
@@ -101,9 +110,38 @@ function generateConnections(particles: Particle[]): [number, number][] {
   return conns;
 }
 
+// ── Cursor Glow Light ──────────────────────────────────────
+function CursorLight() {
+  const lightRef = useRef<THREE.PointLight>(null!);
+  const { viewport } = useThree();
+
+  useFrame(({ pointer }) => {
+    // Map NDC pointer to world-space position at z=2 (in front of particles)
+    lightRef.current.position.set(
+      pointer.x * (viewport.width / 2),
+      pointer.y * (viewport.height / 2),
+      2
+    );
+  });
+
+  return (
+    <pointLight
+      ref={lightRef}
+      color="#a8ff3e"
+      intensity={3}
+      distance={5}
+      decay={2}
+    />
+  );
+}
+
 // ── Scene ───────────────────────────────────────────────────
 
-function ParticleField() {
+interface ParticleFieldProps {
+  scrollProgress?: MotionValue<number>;
+}
+
+function ParticleField({ scrollProgress }: ParticleFieldProps) {
   const meshRef = useRef<THREE.InstancedMesh>(null!);
   const groupRef = useRef<THREE.Group>(null!);
 
@@ -122,7 +160,9 @@ function ParticleField() {
     return g;
   }, [lineArr]);
 
-  // Per-instance HDR colors for bloom hierarchy
+  const lineMat = useRef<THREE.LineBasicMaterial>(null!);
+
+  // Per-instance HDR emissive colors for bloom hierarchy
   useEffect(() => {
     const m = meshRef.current;
     if (!m) return;
@@ -140,6 +180,13 @@ function ParticleField() {
 
   useFrame(({ clock, pointer }) => {
     const t = clock.elapsedTime;
+
+    // ── Scroll dispersion ──
+    const rawScroll = scrollProgress?.get() ?? 0;
+    // Start dispersing at 15% scroll, fully dispersed by 75%
+    const scrollT = Math.max(0, Math.min(1, (rawScroll - 0.15) / 0.6));
+    const spread = 1 + scrollT * 2.5;
+    const fade = 1 - scrollT;
 
     // Smooth mouse follow
     mouse.current.x += (pointer.x * 1.2 - mouse.current.x) * 0.025;
@@ -163,9 +210,10 @@ function ParticleField() {
       // Mouse influence — strongest on hubs
       const mi = i < HUB_COUNT ? 0.35 : i < MID_END ? 0.18 : 0.08;
 
-      const x = p.bx + fx + mx * mi;
-      const y = p.by + fy + my * mi;
-      const z = p.bz + fz;
+      // Apply scroll dispersion to base position
+      const x = (p.bx * spread) + fx + mx * mi;
+      const y = (p.by * spread) + fy + my * mi;
+      const z = (p.bz * spread) + fz;
 
       currentPos[i * 3] = x;
       currentPos[i * 3 + 1] = y;
@@ -182,6 +230,11 @@ function ParticleField() {
       meshRef.current.setMatrixAt(i, dummy.matrix);
     }
     meshRef.current.instanceMatrix.needsUpdate = true;
+
+    // Fade line opacity with scroll
+    if (lineMat.current) {
+      lineMat.current.opacity = 0.07 * fade;
+    }
 
     // Update connection lines
     for (let c = 0; c < connections.length; c++) {
@@ -200,18 +253,30 @@ function ParticleField() {
     <group ref={groupRef} position={[1, 0, 0]}>
       <instancedMesh ref={meshRef} args={[undefined, undefined, TOTAL]}>
         <sphereGeometry args={[TIERS[2].radius, 8, 8]} />
-        <meshBasicMaterial color="#ffffff" toneMapped={false} />
+        <meshStandardMaterial
+          color="#ffffff"
+          emissive="#ffffff"
+          emissiveIntensity={1}
+          toneMapped={false}
+        />
       </instancedMesh>
       <lineSegments geometry={lineGeo}>
-        <lineBasicMaterial color={ACCENT} transparent opacity={0.07} toneMapped={false} />
+        <lineBasicMaterial ref={lineMat} color={ACCENT} transparent opacity={0.07} toneMapped={false} />
       </lineSegments>
     </group>
   );
 }
 
+// ── Chromatic aberration offset (stable reference) ─────────
+const CA_OFFSET = new THREE.Vector2(0.0005, 0.0005);
+
 // ── Export ───────────────────────────────────────────────────
 
-export function CommerceGraph() {
+interface CommerceGraphProps {
+  scrollProgress?: MotionValue<number>;
+}
+
+export function CommerceGraph({ scrollProgress }: CommerceGraphProps) {
   const reduce = useReducedMotion();
   if (reduce) return null;
 
@@ -221,8 +286,19 @@ export function CommerceGraph() {
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       dpr={[1, 1.5]}
     >
+      <ambientLight intensity={0.15} />
+      <CursorLight />
       <Suspense fallback={null}>
-        <ParticleField />
+        <ParticleField scrollProgress={scrollProgress} />
+        {/* Ambient sparkles floating around the constellation */}
+        <Sparkles
+          count={40}
+          size={1.5}
+          speed={0.3}
+          color="#a8ff3e"
+          opacity={0.4}
+          scale={8}
+        />
       </Suspense>
       <EffectComposer>
         <Bloom
@@ -231,6 +307,8 @@ export function CommerceGraph() {
           luminanceSmoothing={0.5}
           mipmapBlur
         />
+        <ChromaticAberration offset={CA_OFFSET} />
+        <Vignette offset={0.3} darkness={0.5} />
       </EffectComposer>
     </Canvas>
   );

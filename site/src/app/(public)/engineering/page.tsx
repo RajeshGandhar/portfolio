@@ -6,6 +6,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { cn } from "@/lib/utils";
 import { FadeIn, FadeInStagger, FadeInItem } from "@/components/ui/animate";
 import { EngineeringStats } from "@/components/ui/engineering-stats";
+import { FloatingShapesBg } from "@/components/3d/floating-shapes-bg";
 
 export const metadata: Metadata = {
   title: "Commerce Engineering",
@@ -590,7 +591,10 @@ export default function EngineeringPage() {
   void totalDomains; // used in subtitle if needed
 
   return (
-    <div className="pt-24">
+    <div className="pt-24 relative">
+      {/* 3D floating shapes background */}
+      <FloatingShapesBg />
+
       {/* ── Header ─────────────────────────────────────────────── */}
       <section className="section-sm border-b border-[rgba(255,255,255,0.06)]">
         <div className="container-site">

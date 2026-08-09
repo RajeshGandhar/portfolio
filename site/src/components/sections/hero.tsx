@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef } from "react";
+import { useScroll } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
@@ -27,8 +29,15 @@ const COMMERCE_NODES = [
 ];
 
 export function Hero() {
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+
   return (
     <section
+      ref={heroRef}
       className="relative min-h-screen flex items-center overflow-hidden"
       aria-label="Hero"
     >
@@ -37,7 +46,7 @@ export function Hero() {
         className="absolute inset-0 pointer-events-none"
         aria-hidden="true"
       >
-        <CommerceGraph />
+        <CommerceGraph scrollProgress={scrollYProgress} />
       </div>
 
       {/* Grid background */}
