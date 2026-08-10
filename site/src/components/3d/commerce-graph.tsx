@@ -17,7 +17,7 @@
  */
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Sparkles } from "@react-three/drei";
+import { Sparkles, MeshTransmissionMaterial, Float, Environment } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useReducedMotion, type MotionValue } from "framer-motion";
@@ -132,6 +132,63 @@ function CursorLight() {
       distance={5}
       decay={2}
     />
+  );
+}
+
+// ── Glass Transmission Object ───────────────────────────────
+interface GlassObjectProps {
+  scrollProgress?: MotionValue<number>;
+}
+
+function GlassObject({ scrollProgress }: GlassObjectProps) {
+  const meshRef = useRef<THREE.Mesh>(null!);
+  const mouse = useRef({ x: 0, y: 0 });
+
+  useFrame(({ clock, pointer }) => {
+    const t = clock.elapsedTime;
+
+    // Slow self-rotation
+    meshRef.current.rotation.y = t * 0.15;
+    meshRef.current.rotation.x = Math.sin(t * 0.1) * 0.3;
+    meshRef.current.rotation.z = Math.cos(t * 0.08) * 0.1;
+
+    // Smooth mouse parallax (slower than particles)
+    mouse.current.x += (pointer.x * 0.3 - mouse.current.x) * 0.02;
+    mouse.current.y += (pointer.y * 0.3 - mouse.current.y) * 0.02;
+    meshRef.current.position.x = 1 + mouse.current.x;
+    meshRef.current.position.y = mouse.current.y;
+
+    // Scroll: shrink and rotate faster as user scrolls
+    const rawScroll = scrollProgress?.get() ?? 0;
+    const scrollT = Math.max(0, Math.min(1, (rawScroll - 0.1) / 0.5));
+    const s = 1 - scrollT * 0.6;
+    meshRef.current.scale.setScalar(s);
+  });
+
+  return (
+    <Float speed={1.2} rotationIntensity={0.15} floatIntensity={0.3}>
+      <mesh ref={meshRef} position={[1, 0, 0]}>
+        <icosahedronGeometry args={[1.6, 3]} />
+        <MeshTransmissionMaterial
+          resolution={512}
+          samples={6}
+          transmission={0.95}
+          thickness={0.5}
+          roughness={0.05}
+          chromaticAberration={0.06}
+          anisotropy={0.2}
+          distortion={0.15}
+          distortionScale={0.3}
+          temporalDistortion={0.1}
+          color="#a8ff3e"
+          attenuationColor="#a8ff3e"
+          attenuationDistance={2}
+          backside
+          backsideThickness={0.3}
+          toneMapped={false}
+        />
+      </mesh>
+    </Float>
   );
 }
 
@@ -289,6 +346,8 @@ export function CommerceGraph({ scrollProgress }: CommerceGraphProps) {
       <ambientLight intensity={0.15} />
       <CursorLight />
       <Suspense fallback={null}>
+        <Environment preset="city" environmentIntensity={0.1} />
+        <GlassObject scrollProgress={scrollProgress} />
         <ParticleField scrollProgress={scrollProgress} />
         {/* Ambient sparkles floating around the constellation */}
         <Sparkles
