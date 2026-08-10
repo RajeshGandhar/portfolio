@@ -1,20 +1,25 @@
-import { SectionHeading } from "@/components/ui/section-heading";
+"use client";
+
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { EXPERIENCE } from "@/data/experience";
 import { FadeInStagger, FadeInItem } from "@/components/ui/animate";
+import { HorizontalSlide, LineReveal } from "@/components/ui/text-reveal";
 
 export function ExperiencePreview() {
   return (
     <section className="section" aria-labelledby="experience-heading">
       <div className="container-site">
+        <HorizontalSlide direction="left" className="mb-4">
+          <p className="label-mono">Experience</p>
+        </HorizontalSlide>
         <div className="flex items-end justify-between mb-12 gap-4">
-          <SectionHeading
-            eyebrow="Experience"
-            title="Where I've built."
-            id="experience-heading"
-          />
+          <LineReveal>
+            <h2 id="experience-heading" className="heading-lg text-[#f0f4f8]">
+              Where I&apos;ve <span className="text-gradient">built.</span>
+            </h2>
+          </LineReveal>
           <Button variant="ghost" size="md" asChild className="shrink-0 hidden sm:flex">
             <Link href="/experience" className="flex items-center gap-2">
               Full timeline <ArrowRight size={14} />

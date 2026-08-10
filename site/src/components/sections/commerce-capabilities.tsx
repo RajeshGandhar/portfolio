@@ -3,6 +3,7 @@
 import { SectionHeading } from "@/components/ui/section-heading";
 import { cn } from "@/lib/utils";
 import { FadeIn, FadeInStagger, FadeInItem } from "@/components/ui/animate";
+import { HorizontalSlide, LineReveal } from "@/components/ui/text-reveal";
 
 type DomainStatus = "BUILT" | "EXPERIENCED" | "LEARNING" | "PLANNED";
 
@@ -112,13 +113,21 @@ export function CommerceCapabilities() {
     <section className="section bg-[#0f1318]" aria-labelledby="capabilities-heading">
       <div className="container-site">
         <div className="flex flex-col lg:flex-row gap-12 lg:gap-16">
-          <FadeIn className="lg:w-1/3 shrink-0">
-            <SectionHeading
-              eyebrow="Commerce Engineering"
-              title="What I understand about commerce systems."
-              subtitle="Not just features — systems. Each domain represents real engineering decisions."
-              id="capabilities-heading"
-            />
+          <div className="lg:w-1/3 shrink-0">
+            <HorizontalSlide direction="left">
+              <p className="label-mono mb-4">Commerce Engineering</p>
+            </HorizontalSlide>
+            <LineReveal>
+              <h2 id="capabilities-heading" className="heading-lg text-[#f0f4f8] mb-4">
+                What I understand about{" "}
+                <span className="text-gradient">commerce systems.</span>
+              </h2>
+            </LineReveal>
+            <LineReveal delay={0.15}>
+              <p className="body-lg text-[#8b95a1] leading-relaxed">
+                Not just features — systems. Each domain represents real engineering decisions.
+              </p>
+            </LineReveal>
             {/* Legend */}
             <div className="mt-8 space-y-3">
               {(Object.keys(STATUS_CONFIG) as DomainStatus[]).map((status) => (
@@ -133,7 +142,7 @@ export function CommerceCapabilities() {
                 </div>
               ))}
             </div>
-          </FadeIn>
+          </div>
 
           <FadeInStagger as="div" className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
             {COMMERCE_DOMAINS.map((domain) => {

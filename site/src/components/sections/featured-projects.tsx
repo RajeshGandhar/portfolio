@@ -1,24 +1,31 @@
 "use client";
 
-import { SectionHeading } from "@/components/ui/section-heading";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { FEATURED_PROJECTS } from "@/data/projects";
-import { FadeIn, FadeInStagger, FadeInItem, TiltCard } from "@/components/ui/animate";
+import { FadeInStagger, FadeInItem, TiltCard } from "@/components/ui/animate";
+import { HorizontalSlide } from "@/components/ui/text-reveal";
 
 export function FeaturedProjects() {
   return (
     <section className="section" aria-labelledby="projects-heading">
       <div className="container-site">
+        {/* Statement heading */}
+        <HorizontalSlide direction="left" className="mb-4">
+          <p className="label-mono">Selected Work</p>
+        </HorizontalSlide>
+        <HorizontalSlide direction="right" className="mb-6">
+          <h2 id="projects-heading" className="heading-lg text-[#f0f4f8]">
+            Real-world products,{" "}
+            <span className="text-gradient">not demo apps.</span>
+          </h2>
+        </HorizontalSlide>
         <div className="flex items-end justify-between mb-12 gap-4">
-          <SectionHeading
-            eyebrow="Selected Work"
-            title="Real-world products, not demo apps."
-            subtitle="Every project here is a real system built to solve a real problem."
-            id="projects-heading"
-          />
+          <p className="body-lg text-[#8b95a1] max-w-2xl leading-relaxed">
+            Every project here is a real system built to solve a real problem.
+          </p>
           <Button variant="ghost" size="md" asChild className="shrink-0 hidden sm:flex">
             <Link href="/projects" className="flex items-center gap-2">
               All projects <ArrowRight size={14} />

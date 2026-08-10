@@ -1,87 +1,78 @@
 "use client";
 
 /**
- * FloatingShapes — Abstract floating geometry for the engineering page background.
- *
- * Uses drei's Float for gentle bobbing and MeshDistortMaterial for organic deformation.
- * Lighter bloom than the hero constellation.
+ * FloatingShapes — Lightweight floating geometry for the engineering page.
+ * Uses meshBasicMaterial (no lighting needed) with HDR colors for bloom glow.
  * Respects prefers-reduced-motion.
  */
 
-import { Canvas } from "@react-three/fiber";
-import { Float, MeshDistortMaterial, MeshWobbleMaterial } from "@react-three/drei";
-import { Suspense } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { Float } from "@react-three/drei";
+import { Suspense, useRef } from "react";
+import * as THREE from "three";
 import { useReducedMotion } from "framer-motion";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
+
+function RotatingShape({
+  position,
+  scale,
+  color,
+  speed,
+  children,
+}: {
+  position: [number, number, number];
+  scale: number;
+  color: string;
+  speed: number;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<THREE.Mesh>(null!);
+
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    ref.current.rotation.x = t * speed * 0.3;
+    ref.current.rotation.y = t * speed * 0.2;
+  });
+
+  return (
+    <mesh ref={ref} position={position} scale={scale}>
+      {children}
+      <meshBasicMaterial
+        color={color}
+        transparent
+        opacity={0.08}
+        toneMapped={false}
+        wireframe
+      />
+    </mesh>
+  );
+}
 
 function Shapes() {
   return (
     <>
-      {/* Large organic sphere — center-left */}
-      <Float speed={1.5} rotationIntensity={0.4} floatIntensity={0.6}>
-        <mesh position={[-3, 1.5, -2]} scale={1.2}>
-          <icosahedronGeometry args={[1, 4]} />
-          <MeshDistortMaterial
-            color="#a8ff3e"
-            emissive="#a8ff3e"
-            emissiveIntensity={0.15}
-            roughness={0.6}
-            metalness={0.2}
-            transparent
-            opacity={0.08}
-            distort={0.3}
-            speed={1.5}
-          />
-        </mesh>
+      <Float speed={1.5} rotationIntensity={0.3} floatIntensity={0.5}>
+        <RotatingShape position={[-3, 1.5, -2]} scale={1.2} color="#a8ff3e" speed={0.5}>
+          <icosahedronGeometry args={[1, 1]} />
+        </RotatingShape>
       </Float>
 
-      {/* Torus knot — upper right */}
-      <Float speed={1.2} rotationIntensity={0.6} floatIntensity={0.4}>
-        <mesh position={[3.5, 2, -3]} scale={0.6}>
-          <torusKnotGeometry args={[1, 0.3, 64, 16]} />
-          <MeshWobbleMaterial
-            color="#39ff8e"
-            emissive="#39ff8e"
-            emissiveIntensity={0.1}
-            transparent
-            opacity={0.06}
-            factor={0.3}
-            speed={0.8}
-          />
-        </mesh>
+      <Float speed={1.2} rotationIntensity={0.4} floatIntensity={0.4}>
+        <RotatingShape position={[3.5, 2, -3]} scale={0.6} color="#39ff8e" speed={0.4}>
+          <torusKnotGeometry args={[1, 0.3, 32, 8]} />
+        </RotatingShape>
       </Float>
 
-      {/* Octahedron — lower center */}
-      <Float speed={1.8} rotationIntensity={0.5} floatIntensity={0.5}>
-        <mesh position={[0.5, -2, -1.5]} scale={0.8}>
+      <Float speed={1.8} rotationIntensity={0.3} floatIntensity={0.5}>
+        <RotatingShape position={[0.5, -2, -1.5]} scale={0.8} color="#a8ff3e" speed={0.6}>
           <octahedronGeometry args={[1]} />
-          <MeshDistortMaterial
-            color="#a8ff3e"
-            emissive="#a8ff3e"
-            emissiveIntensity={0.12}
-            roughness={0.7}
-            metalness={0.1}
-            transparent
-            opacity={0.07}
-            distort={0.2}
-            speed={2}
-          />
-        </mesh>
+        </RotatingShape>
       </Float>
 
-      {/* Small dodecahedron — far right */}
-      <Float speed={2} rotationIntensity={0.8} floatIntensity={0.3}>
-        <mesh position={[4.5, -0.5, -4]} scale={0.5}>
+      <Float speed={2} rotationIntensity={0.5} floatIntensity={0.3}>
+        <RotatingShape position={[4.5, -0.5, -4]} scale={0.5} color="#60a5fa" speed={0.3}>
           <dodecahedronGeometry args={[1]} />
-          <meshStandardMaterial
-            color="#60a5fa"
-            emissive="#60a5fa"
-            emissiveIntensity={0.1}
-            transparent
-            opacity={0.06}
-            roughness={0.5}
-          />
-        </mesh>
+        </RotatingShape>
       </Float>
     </>
   );
@@ -97,8 +88,6 @@ export function FloatingShapes() {
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       dpr={[1, 1.5]}
     >
-      <ambientLight intensity={0.3} />
-      <directionalLight position={[5, 5, 5]} intensity={0.2} />
       <Suspense fallback={null}>
         <Shapes />
       </Suspense>

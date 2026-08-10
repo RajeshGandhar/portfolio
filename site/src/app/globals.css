@@ -4,9 +4,9 @@
    DESIGN TOKENS — RAJESH GANDHAR PORTFOLIO
    ============================================================ */
 @theme inline {
-  /* Typography — --font-inter and --font-jetbrains injected by next/font on <html> */
+  /* Typography — --font-inter, --font-jetbrains, --font-syne injected by next/font on <html> */
   --font-sans: var(--font-inter, ui-sans-serif, system-ui, sans-serif);
-  --font-display: var(--font-inter, ui-sans-serif, system-ui, sans-serif);
+  --font-display: var(--font-syne, var(--font-inter), ui-sans-serif, system-ui, sans-serif);
   --font-mono: var(--font-jetbrains, ui-monospace, monospace);
 
   /* Colors — Base */
@@ -150,66 +150,55 @@ body {
   background-clip: text;
 }
 
-.text-gradient-subtle {
-  background: linear-gradient(135deg, #f0f4f8 0%, #8b95a1 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
 /* Grid background */
 .grid-bg {
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(800px circle at 50% 50%, rgba(0, 0, 0, 0.6), transparent 80%);
+  -webkit-mask-image: radial-gradient(800px circle at 50% 50%, rgba(0, 0, 0, 0.6), transparent 80%);
 }
 
-/* Status badges */
-.badge-live {
-  background: rgba(34, 197, 94, 0.12);
-  color: #22c55e;
-  border: 1px solid rgba(34, 197, 94, 0.2);
+/* Section gradient divider */
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(168, 255, 62, 0.15) 30%, rgba(168, 255, 62, 0.15) 70%, transparent);
 }
 
-.badge-dev {
-  background: rgba(245, 158, 11, 0.12);
-  color: #f59e0b;
-  border: 1px solid rgba(245, 158, 11, 0.2);
-}
-
-.badge-planned {
-  background: rgba(139, 149, 161, 0.12);
-  color: #8b95a1;
-  border: 1px solid rgba(139, 149, 161, 0.2);
-}
-
-.badge-archived {
-  background: rgba(74, 85, 104, 0.12);
-  color: #4a5568;
-  border: 1px solid rgba(74, 85, 104, 0.2);
-}
 
 /* Typography scales */
 .heading-xl {
-  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 7vw, 5.5rem);
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1.0;
   letter-spacing: -0.03em;
 }
 
 .heading-lg {
-  font-size: clamp(1.875rem, 4vw, 3rem);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.05;
   letter-spacing: -0.025em;
 }
 
 .heading-md {
-  font-size: clamp(1.25rem, 2.5vw, 1.875rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 3vw, 2rem);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.15;
   letter-spacing: -0.02em;
+}
+
+/* Display heading — ultra large for hero/statement sections */
+.heading-display {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 9vw, 7rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
 }
 
 .body-lg {
@@ -341,6 +330,12 @@ body::after {
   body::after {
     display: none;
   }
+}
+
+/* Marquee animation */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
 }
 
 /* Custom cursor */
