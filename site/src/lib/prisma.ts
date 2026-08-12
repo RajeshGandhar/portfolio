@@ -13,8 +13,16 @@ function createPrismaClient(): PrismaClient {
     console.warn(
       "[prisma] DATABASE_URL is not set. Database features will not work until configured."
     );
-    // Create client without adapter — it will fail at query time if DB isn't connected
-    return new PrismaClient();
+    // Return a proxy that throws at query time instead of at import time.
+    // This lets the app build and serve static pages without a database.
+    return new Proxy({} as PrismaClient, {
+      get(_, prop) {
+        if (prop === "then" || typeof prop === "symbol") return undefined;
+        throw new Error(
+          `DATABASE_URL is not configured. Cannot access prisma.${String(prop)}.`
+        );
+      },
+    });
   }
 
   const pool = new Pool({ connectionString });
