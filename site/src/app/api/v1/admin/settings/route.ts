@@ -9,7 +9,7 @@ export const GET = withAuth(async () => {
       orderBy: { key: "asc" },
     });
     // Convert array to key-value map for easier frontend consumption
-    const map = Object.fromEntries(settings.map((s) => [s.key, s.value]));
+    const map = Object.fromEntries(settings.map((s: { key: string; value: string }) => [s.key, s.value]));
     return successResponse(map);
   } catch (error) {
     console.error("Settings GET error:", error);

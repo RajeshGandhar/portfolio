@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check:media": "node scripts/check-media.mjs",
+    "postinstall": "prisma generate",
     "prebuild": "node scripts/check-media.mjs"
   },
   "dependencies": {
