@@ -95,13 +95,13 @@ const LEVEL_CONFIG: Record<
 
 const PIPELINE_NODES: PipelineNode[] = [
   { name: "Product Catalog", level: "BUILT", note: "VedaGlow" },
-  { name: "Search & Discovery", level: "LEARNING", note: "Studying Typesense" },
+  { name: "Search & Discovery", level: "BUILT", note: "GharBazaar" },
   { name: "Cart Engine", level: "BUILT", note: "VedaGlow" },
   { name: "Checkout Flow", level: "BUILT", note: "VedaGlow" },
-  { name: "Payment", level: "BUILT", note: "UPI → Razorpay next" },
+  { name: "Payment", level: "BUILT", note: "Razorpay verified" },
   { name: "Order Management", level: "BUILT", note: "VedaGlow" },
   { name: "Inventory", level: "LEARNING", note: "In progress" },
-  { name: "Analytics", level: "PLANNED", note: "Roadmap 2027" },
+  { name: "Analytics", level: "BUILT", note: "GharBazaar events" },
 ];
 
 // ============================================================
@@ -109,14 +109,14 @@ const PIPELINE_NODES: PipelineNode[] = [
 // ============================================================
 
 const SUPPORTING_SYSTEMS: { name: string; level: DomainLevel; note: string }[] = [
-  { name: "JWT Auth", level: "BUILT", note: "Access + refresh tokens" },
-  { name: "RBAC", level: "WORKING_KNOWLEDGE", note: "Real Estate Marketplace" },
-  { name: "Admin Panel", level: "BUILT", note: "VedaGlow + Portfolio" },
+  { name: "Supabase Auth", level: "BUILT", note: "Both products" },
+  { name: "Row-Level Security", level: "BUILT", note: "155 policies" },
+  { name: "Admin Panel", level: "BUILT", note: "Both products" },
   { name: "REST API Design", level: "BUILT", note: "All projects" },
-  { name: "PostgreSQL / Prisma", level: "BUILT", note: "Real Estate + Portfolio" },
-  { name: "MongoDB", level: "BUILT", note: "VedaGlow" },
-  { name: "Payment Gateway", level: "LEARNING", note: "Razorpay" },
-  { name: "Multi-Vendor", level: "PLANNED", note: "2026 roadmap" },
+  { name: "PostgreSQL / Supabase", level: "BUILT", note: "Both products" },
+  { name: "PostGIS", level: "BUILT", note: "GharBazaar" },
+  { name: "Payment Gateway", level: "BUILT", note: "Razorpay verified" },
+  { name: "Automated Testing", level: "BUILT", note: "196 unit tests" },
 ];
 
 // ============================================================
@@ -128,30 +128,30 @@ const STACK_LAYERS: StackLayer[] = [
     label: "Frontend",
     color: "#a8ff3e",
     items: [
-      { name: "Next.js 15 (App Router)", detail: "SSR, SSG, ISR, Server Components" },
-      { name: "React 19", detail: "Client + Server components" },
-      { name: "TypeScript 5", detail: "Strict typing across the stack" },
-      { name: "Tailwind CSS v4", detail: "CSS-first design system" },
+      { name: "React 19", detail: "Server and client components" },
+      { name: "Next.js 16 (App Router)", detail: "GharBazaar + this portfolio" },
+      { name: "TanStack Start", detail: "SSR + server functions (VedaGlow)" },
+      { name: "TypeScript 5", detail: "Strict typing across every project" },
     ],
   },
   {
     label: "API Layer",
     color: "#39ff8e",
     items: [
-      { name: "Node.js + Express", detail: "REST API server" },
-      { name: "Next.js Route Handlers", detail: "Edge-ready API routes" },
+      { name: "Next.js Route Handlers", detail: "59 endpoints in GharBazaar" },
+      { name: "TanStack server functions", detail: "Typed server calls with auth middleware" },
       { name: "Zod", detail: "Runtime schema validation" },
-      { name: "JWT (jose)", detail: "Stateless auth tokens" },
+      { name: "Supabase Auth", detail: "Session and identity management" },
     ],
   },
   {
     label: "Data",
     color: "#60a5fa",
     items: [
-      { name: "PostgreSQL", detail: "Primary relational database" },
-      { name: "MongoDB", detail: "Document store (VedaGlow)" },
-      { name: "Prisma ORM", detail: "Type-safe queries + migrations" },
-      { name: "Neon", detail: "Serverless Postgres hosting" },
+      { name: "PostgreSQL", detail: "Primary database in both products" },
+      { name: "Supabase", detail: "Managed Postgres, Auth and Storage" },
+      { name: "Row-Level Security", detail: "155 policies across both products" },
+      { name: "PostGIS", detail: "Geospatial proximity (GharBazaar)" },
     ],
   },
   {
@@ -159,19 +159,19 @@ const STACK_LAYERS: StackLayer[] = [
     color: "#f59e0b",
     items: [
       { name: "Cart Engine", detail: "Persistence, validation, totals" },
-      { name: "Order Management", detail: "Lifecycle state machine" },
-      { name: "Coupon Engine", detail: "Discount rules + validation" },
-      { name: "Payment Flow", detail: "UPI + order confirmation" },
+      { name: "Order Management", detail: "Six-state lifecycle" },
+      { name: "Coupon Engine", detail: "Discount rules + usage caps" },
+      { name: "Razorpay", detail: "Server-side signature verification" },
     ],
   },
   {
-    label: "Infrastructure",
+    label: "Quality & Delivery",
     color: "#c084fc",
     items: [
-      { name: "Vercel", detail: "Next.js deployment + CDN" },
-      { name: "Railway", detail: "Node.js backend hosting" },
-      { name: "Git + GitHub", detail: "Version control + CI" },
-      { name: "Cloudinary", detail: "Image optimization + storage" },
+      { name: "Vitest + Playwright", detail: "196 unit + 23 e2e specs" },
+      { name: "GitHub Actions", detail: "Lint, test, build, e2e on every push" },
+      { name: "Vercel", detail: "Deployment + scheduled jobs" },
+      { name: "Git + GitHub", detail: "Version control" },
     ],
   },
 ];
@@ -208,11 +208,11 @@ const DOMAIN_GROUPS: DomainGroup[] = [
           "Add to cart, quantity management, persistent cart state across sessions, and cart totals with discount application.",
         details: [
           "Add, update, and remove items",
-          "Persistent cart using database-backed sessions",
+          "Persistent cart state surviving refresh and tab closure",
           "Real-time cart totals and subtotal calculation",
           "Coupon/discount code application with eligibility checks",
           "Cart validation before checkout — stock, price, availability",
-          "Merge guest cart on login",
+          "Server-side re-validation of line items and totals at order creation",
         ],
         builtIn: ["VedaGlow"],
       },
@@ -223,11 +223,11 @@ const DOMAIN_GROUPS: DomainGroup[] = [
           "Multi-step checkout covering address collection, order summary, payment selection, and order confirmation.",
         details: [
           "Multi-step checkout UX (address → review → payment → confirm)",
-          "Address form with validation and saved address support",
+          "Address form with validation and PIN-code auto-fill",
           "Order summary with full line-item breakdown",
           "Payment method selection UI",
           "Order ID generation and confirmation page",
-          "Email confirmation trigger (planned: Resend)",
+          "WhatsApp order-status notifications on state change",
         ],
         builtIn: ["VedaGlow"],
       },
@@ -237,12 +237,12 @@ const DOMAIN_GROUPS: DomainGroup[] = [
         description:
           "Full order lifecycle — order placement, status tracking, admin order views, and customer order history.",
         details: [
-          "Order placement and atomic stock decrement",
-          "Order status machine: placed → confirmed → shipped → delivered",
+          "Server-authoritative order placement with verified payment state",
+          "Six-state lifecycle: pending → confirmed → processing → shipped → delivered, plus cancelled",
           "Admin order list with filtering, search, and status update",
-          "Customer order history and detail view",
+          "Payment status tracked independently: pending, paid, failed, refunded",
           "Order notes and internal admin comments",
-          "Order cancellation with inventory restoration",
+          "Guest and account orders share one model",
         ],
         builtIn: ["VedaGlow"],
       },
@@ -255,7 +255,7 @@ const DOMAIN_GROUPS: DomainGroup[] = [
           "Percentage and flat-amount discount types",
           "Coupon code validation against database",
           "Minimum order value rules",
-          "Single-use per-customer enforcement",
+          "Global usage cap enforced via used_count against max_uses",
           "Validity window (start / expiry dates)",
           "Admin coupon CRUD and usage tracking",
         ],
@@ -274,7 +274,7 @@ const DOMAIN_GROUPS: DomainGroup[] = [
           "Secure admin auth — separate session, httpOnly cookies",
           "Media management and image uploader",
         ],
-        builtIn: ["VedaGlow", "Real Estate Marketplace", "This Portfolio"],
+        builtIn: ["VedaGlow", "GharBazaar", "This Portfolio"],
       },
     ],
   },
@@ -287,61 +287,61 @@ const DOMAIN_GROUPS: DomainGroup[] = [
         name: "Payment Workflows",
         level: "BUILT",
         description:
-          "UPI + WhatsApp payment confirmation flow — a practical custom implementation designed for the Indian D2C market.",
+          "Razorpay integration covering order creation, checkout, server-side verification and failure handling — plus a split advance-payment and cash-on-delivery path built for Indian D2C.",
         details: [
-          "UPI QR code generated at checkout",
-          "Customer pays via UPI app",
-          "WhatsApp screenshot confirmation flow",
-          "Admin verifies and updates order status manually",
-          "Order holds inventory during pending state",
-          "Timeout and expiry handling for unpaid orders",
+          "Razorpay order created server-side; the client never sets the amount",
+          "Razorpay Checkout for cards, UPI and netbanking in one integration",
+          "Payment id, order id and signature verified server-side before an order is marked paid",
+          "Payment identifiers and timestamp persisted on the order for reconciliation",
+          "Payment failures surfaced without losing the customer's cart or address",
+          "Cash on delivery and split advance payment as first-class methods",
         ],
         builtIn: ["VedaGlow"],
         notes:
-          "Custom flow without formal gateway — practical for low-volume D2C. Razorpay integration is the next planned step: order creation, webhook verification, automatic confirmation.",
+          "Payment state is never taken on trust from the browser — the signature is verified on the server before an order is treated as paid.",
       },
       {
-        name: "JWT Authentication",
+        name: "Authentication & Session Management",
         level: "BUILT",
         description:
-          "Access + refresh token pattern with httpOnly cookies, secure flags, and rate-limited login endpoint.",
+          "Supabase Auth manages customer and admin identity in both products. This portfolio additionally runs a hand-built JWT flow, so I have implemented both the managed and the from-scratch version.",
         details: [
-          "Access tokens (15 min expiry) — short-lived for security",
-          "Refresh tokens (7 day expiry) — silent session renewal",
-          "httpOnly, secure, sameSite:strict cookie flags",
-          "Rate limiting on login endpoint (prevents brute-force)",
-          "bcrypt password hashing (cost factor 12)",
-          "Middleware-protected admin routes via Next.js middleware",
+          "Supabase Auth for customer sessions in both products",
+          "Guest checkout preserved alongside accounts — signing in is never a purchase gate",
+          "Hand-built JWT with jose, bcrypt hashing and httpOnly cookies in this portfolio",
+          "Role model backed by a user_roles table and an app_role enum",
+          "Shared admin assertion guarding every privileged server function",
+          "Rate limiting on the login endpoint",
         ],
-        builtIn: ["VedaGlow", "This Portfolio"],
+        builtIn: ["VedaGlow", "GharBazaar", "This Portfolio"],
       },
       {
         name: "RBAC — Role-Based Access Control",
-        level: "WORKING_KNOWLEDGE",
+        level: "BUILT",
         description:
           "Multi-role system with permission-based route and action gating — separating buyers, sellers, and platform admins.",
         details: [
-          "Role schema: STUDENT / OWNER / ADMIN",
-          "Route-level access via middleware checks",
-          "API-level permission enforcement",
-          "Role-aware UI — different views per role",
-          "Role assignment during onboarding",
+          "Roles: student, seller, dealer and admin",
+          "128 Row-Level Security policies in GharBazaar; 27 in VedaGlow",
+          "Authorization enforced at the database, not only in route handlers",
+          "Role-aware route groups and dashboards per user type",
+          "A forgotten filter returns nothing rather than another user's data",
         ],
-        builtIn: ["Real Estate Marketplace (in progress)"],
+        builtIn: ["GharBazaar", "VedaGlow"],
       },
       {
-        name: "Payment Gateway Integration",
+        name: "Refunds & Payment Reconciliation",
         level: "LEARNING",
         description:
-          "Formal payment gateway integration with webhooks, automatic confirmation, and refund APIs.",
+          "Automated refund processing and financial reconciliation on top of a live payment integration.",
         details: [
-          "Razorpay order creation and payment initiation",
-          "Webhook signature validation (HMAC-SHA256)",
-          "Automatic payment confirmation on webhook receipt",
-          "Refund initiation and status tracking via API",
-          "Idempotency keys to prevent duplicate processing",
+          "Refund initiation and status tracking via the Razorpay refund API",
+          "Idempotency keys to prevent duplicate refund processing",
+          "Reconciling captured payments against order totals",
+          "Partial refunds and store credit",
         ],
-        notes: "Actively studying Razorpay. Planned as a VedaGlow upgrade to replace the current UPI flow.",
+        notes:
+          "The refunded payment state already exists in the VedaGlow schema; automating the refund path itself is the next step.",
       },
     ],
   },
@@ -352,7 +352,7 @@ const DOMAIN_GROUPS: DomainGroup[] = [
     domains: [
       {
         name: "Property Marketplace",
-        level: "WORKING_KNOWLEDGE",
+        level: "BUILT",
         description:
           "Listing lifecycle, location-based discovery, university-based student housing search, and multi-role workflows.",
         details: [
@@ -364,7 +364,9 @@ const DOMAIN_GROUPS: DomainGroup[] = [
           "Seller (owner) and buyer (student) user roles",
           "Admin moderation and listing approval workflow",
         ],
-        builtIn: ["Real Estate Marketplace (in progress)"],
+        builtIn: ["GharBazaar"],
+        notes:
+          "Implemented across 58 tables and 59 API routes, and deployed on Vercel with the database connected. Pre-launch: seller onboarding is still in progress.",
       },
       {
         name: "Multi-Vendor Architecture",
@@ -392,16 +394,16 @@ const DOMAIN_GROUPS: DomainGroup[] = [
         name: "Database Design",
         level: "BUILT",
         description:
-          "Schema design for eCommerce and marketplace data models in both MongoDB and PostgreSQL.",
+          "PostgreSQL schema design across a commerce store and a marketplace platform — 68 tables and 155 Row-Level Security policies in total.",
         details: [
-          "MongoDB document schema for D2C eCommerce (VedaGlow)",
+          "10-table commerce schema on Supabase (VedaGlow), 11 migrations",
           "PostgreSQL relational schema for marketplace and portfolio",
           "Relational modeling — normalized with strategic denormalization",
           "Index design aligned to common query patterns",
           "Prisma ORM for type-safe, migration-tracked data access",
           "Soft-delete and audit timestamp patterns",
         ],
-        builtIn: ["VedaGlow (MongoDB)", "Real Estate Marketplace + Portfolio (PostgreSQL)"],
+        builtIn: ["VedaGlow", "GharBazaar", "This Portfolio"],
       },
       {
         name: "REST API Design",
@@ -416,7 +418,7 @@ const DOMAIN_GROUPS: DomainGroup[] = [
           "Authentication middleware — route-level protection",
           "Request logging and error tracking patterns",
         ],
-        builtIn: ["VedaGlow", "Real Estate Marketplace", "This Portfolio"],
+        builtIn: ["VedaGlow", "GharBazaar", "This Portfolio"],
       },
       {
         name: "Inventory Management",
@@ -434,17 +436,20 @@ const DOMAIN_GROUPS: DomainGroup[] = [
       },
       {
         name: "Search & Discovery",
-        level: "LEARNING",
+        level: "BUILT",
         description:
-          "Full-text search, faceted filtering, and relevance ranking for product and listing discovery.",
+          "Filtered property discovery with saved searches and a nightly job that matches new listings against them.",
         details: [
-          "Full-text search with PostgreSQL tsvector or Typesense",
-          "Faceted filtering — category, price range, attributes",
-          "Search relevance ranking and boosting",
-          "Autocomplete and search suggestions",
-          "Search analytics — zero-result queries, top queries",
-          "Hybrid search (keyword + vector) — planned for AI phase",
+          "Filtering across property type, room type, amenities and area",
+          "Proximity ordering backed by an index on (university_id, computed_distance_m)",
+          "Saved searches persisted per user",
+          "A scheduled alert-matcher pairs new listings against saved searches",
+          "Search events recorded for relevance and zero-result analysis",
+          "Full-text and typo-tolerant search is the next step, not yet built",
         ],
+        builtIn: ["GharBazaar"],
+        notes:
+          "Built for property discovery. Product search over a large catalog — relevance tuning, synonyms, typo tolerance — is a different problem I have not yet solved.",
       },
     ],
   },
@@ -455,7 +460,7 @@ const DOMAIN_GROUPS: DomainGroup[] = [
     domains: [
       {
         name: "Frontend Performance",
-        level: "WORKING_KNOWLEDGE",
+        level: "LEARNING",
         description:
           "Code splitting, lazy loading, image optimization, caching, and Core Web Vitals engineering.",
         details: [
@@ -503,32 +508,20 @@ const DOMAIN_GROUPS: DomainGroup[] = [
     description: "Order operations, returns, and marketplace financials",
     domains: [
       {
-        name: "Returns & Refunds",
-        level: "PLANNED",
-        description:
-          "Return request flow, refund processing, inventory restoration, and dispute management.",
-        details: [
-          "Return request creation with reason capture",
-          "Return approval workflow — admin review",
-          "Refund initiation via payment gateway API",
-          "Inventory restoration on approved return",
-          "Partial refunds and store credit issuance",
-          "Return SLA tracking and breach alerts",
-        ],
-      },
-      {
         name: "Analytics & Reporting",
-        level: "PLANNED",
+        level: "BUILT",
         description:
-          "Sales dashboards, conversion funnels, product performance, and customer behavior analytics.",
+          "First-party event capture across the listing funnel, plus platform performance monitoring.",
         details: [
-          "Real-time sales and revenue dashboard",
-          "Order conversion funnel — add-to-cart → checkout → paid",
-          "Product performance — views, add-to-cart rate, sales",
-          "Customer lifetime value and cohort analysis",
-          "Admin analytics with date-range filtering",
-          "Export to CSV for external analysis",
+          "Listing events captured across eight types: view, gallery open, contact reveal, WhatsApp click, call click, share, favourite and visit request",
+          "Search events recorded separately for query analysis",
+          "Contact reveals stored in their own table, making the funnel step countable",
+          "Vercel Analytics and Speed Insights instrumented",
+          "Reporting dashboards over this data are not built yet",
         ],
+        builtIn: ["GharBazaar"],
+        notes:
+          "The event capture is built and the data model supports funnel analysis. Turning it into admin-facing dashboards is still ahead.",
       },
     ],
   },
@@ -540,28 +533,40 @@ const DOMAIN_GROUPS: DomainGroup[] = [
 
 const ENGINEERING_INSIGHTS = [
   {
+    topic: "Never trust the browser about money",
+    insight:
+      "A payment confirmation arriving from client-side code proves nothing — anything the browser sends can be forged. Verifying the Razorpay signature on the server before marking an order paid is the line between a payment system and a hopeful one. Building that in VedaGlow changed how I think about every client-supplied value.",
+    from: "VedaGlow",
+  },
+  {
+    topic: "Payment method is a market decision",
+    insight:
+      "Card-first checkout underperforms in Indian D2C. Cash on delivery converts, but exposes the seller to refused deliveries. Splitting the difference — a small advance captured online, balance on delivery — took real design work and did more for conversion than any UI change I made.",
+    from: "VedaGlow",
+  },
+  {
+    topic: "Authorization belongs in the database",
+    insight:
+      "With four roles and 58 tables, enforcing access only in route handlers means every new endpoint is a fresh chance to leak someone's KYC document. Moving the rules into 128 Row-Level Security policies changed the failure mode: a forgotten filter now returns nothing instead of returning another user's data.",
+    from: "GharBazaar",
+  },
+  {
+    topic: "Derived data should be computed by the database",
+    insight:
+      "Campus distance is the entire product promise, so it cannot be something a seller types in. Making it a PostGIS value computed by a trigger — and recomputed whenever a property's pin moves — removed a whole class of drift bugs that application-side calculation would have kept reintroducing.",
+    from: "GharBazaar",
+  },
+  {
     topic: "Cart state is harder than it looks",
     insight:
-      "Guest cart persistence, merging on login, handling out-of-stock items mid-session, and keeping totals in sync across tabs — each is a distinct edge case. I learned this building VedaGlow's cart engine.",
+      "Persistence across refreshes, price changes while an item sits in the cart, coupon eligibility recalculated on every mutation — each is a distinct edge case. Persisting locally keeps guest checkout frictionless, but only because totals and line items are re-validated server-side before an order exists.",
     from: "VedaGlow",
   },
   {
-    topic: "UPI-first payment changes everything in India",
+    topic: "Tests changed the schema, not just the code",
     insight:
-      "Razorpay and Stripe assume a card-first world. For Indian D2C brands, UPI is the primary payment method — and managing that flow (QR generation, confirmation, timeout, retry) requires bespoke thinking that Western payment docs don't cover.",
-    from: "VedaGlow",
-  },
-  {
-    topic: "The listing lifecycle is a state machine",
-    insight:
-      "A marketplace listing is never just 'live' or 'not live' — it's in one of many states: DRAFT, SUBMITTED, UNDER_REVIEW, APPROVED, LIVE, DEACTIVATED, ARCHIVED. Each transition has rules, actors, and side effects. Modelling this correctly from the start prevents a mess later.",
-    from: "Real Estate Marketplace",
-  },
-  {
-    topic: "Multi-role systems are data modeling problems",
-    insight:
-      "Separating student, property owner, and admin roles sounds straightforward until you ask: what does the same user see when they switch roles? The data model (UserRole join table + role-aware API middleware) determines whether the answer is clean or chaotic.",
-    from: "Real Estate Marketplace",
+      "Several Row-Level Security gaps in GharBazaar surfaced because a test asserted a user could not read something and it turned out they could. Writing the tests alongside the features caught design problems, not just regressions.",
+    from: "GharBazaar",
   },
 ];
 
@@ -613,6 +618,29 @@ export default function EngineeringPage() {
               { label: "Planned", value: plannedCount, color: "#4a5568" },
             ]}
           />
+
+          {/* Entry point to the dedicated system map. The commerce-stack
+              page previously had no link from its own parent route — its
+              only path in was a hero card hidden below 1024px. */}
+          <div className="mt-8">
+            <Link
+              href="/engineering/commerce-stack"
+              className="group inline-flex items-center gap-3 rounded-xl border border-[rgba(168,255,62,0.2)] bg-[rgba(168,255,62,0.04)] px-5 py-4 transition-colors hover:border-[rgba(168,255,62,0.4)] hover:bg-[rgba(168,255,62,0.07)]"
+            >
+              <span>
+                <span className="block text-sm font-semibold text-[#f0f4f8]">
+                  Explore the Commerce Stack
+                </span>
+                <span className="block text-xs text-[#8b95a1] mt-0.5">
+                  An interactive map of all 14 systems and how they connect
+                </span>
+              </span>
+              <ArrowRight
+                size={16}
+                className="shrink-0 text-[#a8ff3e] transition-transform group-hover:translate-x-1"
+              />
+            </Link>
+          </div>
 
           {/* Level legend */}
           <div className="mt-6 p-4 rounded-xl border border-[rgba(255,255,255,0.06)] bg-[rgba(255,255,255,0.02)] max-w-2xl">
@@ -900,7 +928,7 @@ export default function EngineeringPage() {
           <SectionHeading
             eyebrow="Engineering Insights"
             title="What real builds taught me."
-            subtitle="Specific lessons from VedaGlow and the Real Estate Marketplace — things I didn't understand until I built them."
+            subtitle="Specific lessons from VedaGlow and GharBazaar — things I didn't understand until I built them."
             id="insights-heading"
           />
           <FadeInStagger as="div" className="mt-10 space-y-6" stagger={0.1}>
@@ -975,6 +1003,9 @@ export default function EngineeringPage() {
                 <Link href="/projects/vedaglows" className="flex items-center gap-2">
                   VedaGlow Case Study <ArrowRight size={14} />
                 </Link>
+              </Button>
+              <Button variant="secondary" size="md" asChild>
+                <Link href="/engineering/commerce-stack">Commerce Stack</Link>
               </Button>
               <Button variant="secondary" size="md" asChild>
                 <Link href="/roadmap">Engineering Roadmap</Link>

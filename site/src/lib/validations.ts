@@ -8,7 +8,10 @@ export const contactSchema = z.object({
     .string()
     .min(10, "Message must be at least 10 characters")
     .max(2000, "Message must be under 2000 characters"),
-  honeypot: z.string().max(0, "Bot detected").optional(),
+  // Deliberately unconstrained: a filled honeypot must not fail
+  // validation, or the bot learns it was detected from the 400.
+  // The route accepts it silently and discards it instead.
+  honeypot: z.string().optional(),
 });
 
 export const loginSchema = z.object({

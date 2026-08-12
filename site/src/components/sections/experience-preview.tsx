@@ -28,7 +28,7 @@ export function ExperiencePreview() {
         </div>
 
         <FadeInStagger as="div" className="space-y-4">
-          {EXPERIENCE.map((exp, i) => (
+          {EXPERIENCE.map((exp) => (
             <FadeInItem
               key={exp.id}
               as="article"

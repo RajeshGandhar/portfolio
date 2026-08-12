@@ -7,11 +7,15 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MagneticWrap } from "@/components/ui/animate";
 
+// Primary navigation is ordered by what a recruiter needs, not by
+// what exists. Writing moved to the footer until there is an article
+// to read — a navbar slot promising twelve unwritten posts cost more
+// than it returned, and Resume was buried in the footer instead.
 const NAV_LINKS = [
   { href: "/projects", label: "Projects" },
   { href: "/engineering", label: "Engineering" },
   { href: "/experience", label: "Experience" },
-  { href: "/writing", label: "Writing" },
+  { href: "/resume", label: "Resume" },
   { href: "/about", label: "About" },
 ];
 

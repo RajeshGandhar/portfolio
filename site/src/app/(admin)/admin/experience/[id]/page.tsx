@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, use } from "react";
-import { useRouter } from "next/navigation";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { ExperienceForm } from "@/components/admin/experience-form";
 import { ToastContainer, useToast } from "@/components/admin/toast";
@@ -13,7 +12,6 @@ interface Props {
 
 export default function EditExperiencePage({ params }: Props) {
   const { id } = use(params);
-  const router = useRouter();
   const { toasts, addToast, dismiss } = useToast();
   const [entry, setEntry] = useState<Partial<ExperienceFormData> | null>(null);
   const [isLoading, setIsLoading] = useState(true);

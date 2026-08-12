@@ -9,7 +9,7 @@ import { TechMarquee } from "@/components/sections/tech-marquee";
 export const metadata: Metadata = {
   title: "Rajesh Gandhar — Full Stack Commerce Engineer",
   description:
-    "Full Stack Commerce Engineer building scalable eCommerce and marketplace platforms. VedaGlow, Real Estate Marketplace, and more.",
+    "Full Stack Commerce Engineer building eCommerce and marketplace systems. VedaGlow — a live D2C store with Razorpay payments — and GharBazaar, a property marketplace with PostGIS proximity search.",
 };
 
 export default function HomePage() {

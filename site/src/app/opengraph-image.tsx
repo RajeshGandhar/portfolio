@@ -105,7 +105,7 @@ export default function OGImage() {
 
         {/* Bottom — Tags */}
         <div style={{ display: "flex", alignItems: "center", gap: 12, position: "relative" }}>
-          {["VedaGlow", "Real Estate Marketplace", "React · Node.js · PostgreSQL"].map(
+          {["VedaGlow", "GharBazaar", "React · Next.js · PostgreSQL"].map(
             (tag) => (
               <div
                 key={tag}

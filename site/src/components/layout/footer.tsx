@@ -1,13 +1,17 @@
 import Link from "next/link";
 import { FaGithub, FaLinkedin, FaTwitter } from "react-icons/fa";
 
+// The footer carries everything, including the pages that are not in
+// the primary navbar.
 const FOOTER_LINKS = [
   { href: "/projects", label: "Projects" },
   { href: "/engineering", label: "Engineering" },
+  { href: "/engineering/commerce-stack", label: "Commerce Stack" },
   { href: "/experience", label: "Experience" },
-  { href: "/writing", label: "Writing" },
-  { href: "/about", label: "About" },
   { href: "/resume", label: "Resume" },
+  { href: "/about", label: "About" },
+  { href: "/roadmap", label: "Roadmap" },
+  { href: "/writing", label: "Writing" },
   { href: "/contact", label: "Contact" },
 ];
 

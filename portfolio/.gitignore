@@ -22,3 +22,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment files — never commit these.
+# portfolio/.env was previously tracked; its VITE_* values are
+# public-by-design (Vite inlines them into the browser bundle), but
+# committing any .env is a habit that eventually commits one that
+# is not.
+.env
+.env.*
+!.env.example

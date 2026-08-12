@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, use } from "react";
-import { useRouter } from "next/navigation";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { ProjectForm } from "@/components/admin/project-form";
 import { ToastContainer, useToast } from "@/components/admin/toast";
@@ -13,7 +12,6 @@ interface Props {
 
 export default function EditProjectPage({ params }: Props) {
   const { id } = use(params);
-  const router = useRouter();
   const { toasts, addToast, dismiss } = useToast();
   const [project, setProject] = useState<Partial<ProjectFormData> | null>(null);
   const [isLoading, setIsLoading] = useState(true);

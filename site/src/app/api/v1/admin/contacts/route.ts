@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { withAuth, successResponse, errorResponse, paginatedResponse } from "@/lib/api-auth";
+import { withAuth, errorResponse, paginatedResponse } from "@/lib/api-auth";
 import { prisma } from "@/lib/prisma";
 
 export const GET = withAuth(async (req: NextRequest) => {

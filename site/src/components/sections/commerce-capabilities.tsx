@@ -1,11 +1,12 @@
 "use client";
 
-import { SectionHeading } from "@/components/ui/section-heading";
 import { cn } from "@/lib/utils";
-import { FadeIn, FadeInStagger, FadeInItem } from "@/components/ui/animate";
+import { FadeInStagger, FadeInItem } from "@/components/ui/animate";
+import { CAPABILITY_SOLID, type CapabilityStatus } from "@/data/status";
+import { PROJECT_NAMES } from "@/data/projects";
 import { HorizontalSlide, LineReveal } from "@/components/ui/text-reveal";
 
-type DomainStatus = "BUILT" | "EXPERIENCED" | "LEARNING" | "PLANNED";
+type DomainStatus = CapabilityStatus;
 
 interface CommerceDomain {
   name: string;
@@ -14,97 +15,78 @@ interface CommerceDomain {
   tags?: string[];
 }
 
-const STATUS_CONFIG: Record<DomainStatus, { label: string; color: string; bg: string }> = {
-  BUILT: {
-    label: "Built",
-    color: "#a8ff3e",
-    bg: "rgba(168,255,62,0.08)",
-  },
-  EXPERIENCED: {
-    label: "Experienced",
-    color: "#39ff8e",
-    bg: "rgba(57,255,142,0.08)",
-  },
-  LEARNING: {
-    label: "Learning",
-    color: "#f59e0b",
-    bg: "rgba(245,158,11,0.08)",
-  },
-  PLANNED: {
-    label: "Planned",
-    color: "#4a5568",
-    bg: "rgba(74,85,104,0.08)",
-  },
-};
+const STATUS_CONFIG = CAPABILITY_SOLID;
 
 const COMMERCE_DOMAINS: CommerceDomain[] = [
   {
     name: "Product Catalog",
-    description: "Product listings, variants, categories, images, and SEO-friendly product pages.",
+    description: "SKU-keyed products with admin-editable pricing, stock and visibility.",
     status: "BUILT",
-    tags: ["VedaGlow"],
+    tags: [PROJECT_NAMES.vedaglows],
   },
   {
     name: "Cart Engine",
-    description: "Add to cart, update quantities, persistent cart state, and cart totals.",
+    description: "Persistent cart state with server-side re-validation before an order exists.",
     status: "BUILT",
-    tags: ["VedaGlow"],
+    tags: [PROJECT_NAMES.vedaglows],
   },
   {
     name: "Checkout Flow",
-    description: "Multi-step checkout, address collection, order summary, and confirmation.",
+    description: "Multi-step checkout with PIN-code address auto-fill and server-authoritative totals.",
     status: "BUILT",
-    tags: ["VedaGlow"],
+    tags: [PROJECT_NAMES.vedaglows],
   },
   {
-    name: "Payment Workflows",
-    description: "UPI payment flow, WhatsApp payment confirmation, webhook handling.",
+    name: "Payment Gateway",
+    description: "Razorpay with server-side signature verification, plus split advance and cash on delivery.",
     status: "BUILT",
-    tags: ["VedaGlow"],
+    tags: [PROJECT_NAMES.vedaglows],
   },
   {
     name: "Order Management",
-    description: "Order lifecycle — placed, confirmed, shipped, delivered. Admin order views.",
+    description: "Six-state lifecycle with independent, refund-aware payment status.",
     status: "BUILT",
-    tags: ["VedaGlow"],
-  },
-  {
-    name: "Admin Dashboard",
-    description: "Product, order, and customer management with role-based access.",
-    status: "BUILT",
-    tags: ["VedaGlow"],
+    tags: [PROJECT_NAMES.vedaglows],
   },
   {
     name: "Coupon & Pricing Engine",
-    description: "Discount codes, percentage and flat discounts, validity rules.",
+    description: "Percentage and flat discounts with expiry, activation and global usage caps.",
     status: "BUILT",
-    tags: ["VedaGlow"],
+    tags: [PROJECT_NAMES.vedaglows],
   },
   {
-    name: "Property Marketplace",
-    description: "Listing lifecycle, search, filters, leads, and university-based discovery.",
-    status: "EXPERIENCED",
-    tags: ["Real Estate Platform"],
+    name: "Authorization",
+    description: "155 Row-Level Security policies — the database is the final authority on access.",
+    status: "BUILT",
+    tags: [PROJECT_NAMES.vedaglows, PROJECT_NAMES.gharbazaar],
   },
   {
-    name: "Inventory System",
-    description: "Stock tracking, low-stock alerts, variant-level inventory.",
-    status: "LEARNING",
+    name: "Admin & Operations",
+    description: "Role-guarded admin surfaces for orders, catalog, moderation and settings.",
+    status: "BUILT",
+    tags: [PROJECT_NAMES.vedaglows, PROJECT_NAMES.gharbazaar],
   },
   {
     name: "Search & Discovery",
-    description: "Full-text product search, faceted filtering, relevance ranking.",
+    description: "PostGIS proximity search, filtering and saved searches with alert matching.",
+    status: "BUILT",
+    tags: [PROJECT_NAMES.gharbazaar],
+  },
+  {
+    name: "Marketplace Systems",
+    description: "Multi-role access, tiered KYC verification, listing moderation and lead gating.",
+    status: "BUILT",
+    tags: [PROJECT_NAMES.gharbazaar],
+  },
+  {
+    name: "Inventory System",
+    description: "Stock reservation, atomic decrement and overselling prevention under concurrency.",
     status: "LEARNING",
   },
   {
-    name: "Multi-Vendor Platform",
-    description: "Vendor onboarding, dashboards, commissions, and separated catalogs.",
-    status: "PLANNED",
-  },
-  {
-    name: "AI Commerce Engine",
-    description: "Natural language search, product recommendations, review summarization.",
-    status: "PLANNED",
+    name: "Returns & Refunds",
+    description: "Automated refund processing, reconciliation and inventory restoration.",
+    status: "LEARNING",
   },
 ];
 

@@ -5,6 +5,7 @@ import { useScroll } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
+import { ArrowRight } from "lucide-react";
 import { SlideIn, FadeIn, MagneticWrap } from "@/components/ui/animate";
 import dynamic from "next/dynamic";
 
@@ -16,17 +17,6 @@ const CommerceGraph = dynamic(
     })),
   { ssr: false }
 );
-
-const COMMERCE_NODES = [
-  "Product Catalog",
-  "Cart Engine",
-  "Checkout Flow",
-  "Payment Gateway",
-  "Order Management",
-  "Inventory System",
-  "Coupon Engine",
-  "Admin Dashboard",
-];
 
 export function Hero() {
   const heroRef = useRef<HTMLElement>(null);
@@ -150,28 +140,23 @@ export function Hero() {
           </SlideIn>
         </div>
 
-        {/* Commerce system flow — right side on desktop */}
+        {/* Commerce Stack CTA — right side on desktop */}
         <FadeIn
           delay={0.7}
           className="hidden lg:block absolute right-8 top-1/2 -translate-y-1/2 w-56"
-          aria-hidden="true"
         >
-          <div className="space-y-2.5">
-            {COMMERCE_NODES.map((node, i) => (
-              <div
-                key={node}
-                className="flex items-center gap-3 group"
-                style={{ opacity: 1 - i * 0.09 }}
-              >
-                <div className="w-1.5 h-1.5 rounded-full bg-[#a8ff3e] shrink-0 group-hover:shadow-[0_0_8px_rgba(168,255,62,0.8)] transition-all" />
-                <div className="flex-1 h-px bg-[rgba(168,255,62,0.08)] group-hover:bg-[rgba(168,255,62,0.25)] transition-colors" />
-                <span className="text-[11px] font-mono text-[#4a5568] group-hover:text-[#8b95a1] transition-colors whitespace-nowrap">
-                  {node}
-                </span>
-              </div>
-            ))}
-          </div>
-          <p className="label-mono mt-4 text-[#4a5568] text-[10px]">Commerce Stack</p>
+          <Link
+            href="/engineering/commerce-stack"
+            className="group block glass rounded-xl p-5 hover:border-[rgba(168,255,62,0.2)] transition-all duration-300"
+          >
+            <p className="label-mono text-[10px] mb-3">Commerce Engineering</p>
+            <p className="text-sm text-[#8b95a1] leading-relaxed mb-4 group-hover:text-[#f0f4f8] transition-colors">
+              Explore how I design and build commerce systems.
+            </p>
+            <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[#a8ff3e] group-hover:gap-2.5 transition-all">
+              Explore Commerce Stack <ArrowRight size={12} />
+            </span>
+          </Link>
         </FadeIn>
       </div>
 

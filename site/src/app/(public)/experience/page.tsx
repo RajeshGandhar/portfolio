@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { EXPERIENCE } from "@/data/experience";
+import { EXPERIENCE, EDUCATION } from "@/data/experience";
 import { FadeIn, FadeInStagger, FadeInItem } from "@/components/ui/animate";
 
 export const metadata: Metadata = {
@@ -33,7 +33,7 @@ export default function ExperiencePage() {
       <section className="section">
         <div className="container-site max-w-4xl">
           <FadeInStagger as="div" className="space-y-6" stagger={0.12}>
-            {EXPERIENCE.map((exp, index) => (
+            {EXPERIENCE.map((exp) => (
               <FadeInItem
                 key={exp.id}
                 as="article"
@@ -111,22 +111,14 @@ export default function ExperiencePage() {
                   </div>
                 )}
 
-                {/* Case study link for VedaGlow */}
-                {index === 0 && (
+                {/* Case study link — driven by the entry's own projectSlug */}
+                {exp.projectSlug && (
                   <div className="pt-4 border-t border-[rgba(255,255,255,0.06)] flex flex-wrap gap-3">
                     <Button variant="accent" size="sm" asChild>
-                      <Link href="/projects/vedaglows" className="flex items-center gap-1.5">
+                      <Link href={`/projects/${exp.projectSlug}`} className="flex items-center gap-1.5">
                         Read Case Study <ArrowRight size={13} />
                       </Link>
                     </Button>
-                    <a
-                      href="https://vedaglows.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 text-xs text-[#8b95a1] hover:text-[#a8ff3e] transition-colors self-center"
-                    >
-                      <ExternalLink size={12} /> Live Site
-                    </a>
                   </div>
                 )}
               </FadeInItem>
@@ -156,13 +148,13 @@ export default function ExperiencePage() {
                     Degree
                   </p>
                   <h3 className="text-base font-semibold text-[#f0f4f8] mb-1">
-                    Bachelor of Computer Applications (BCA)
+                    {EDUCATION.degree}
                   </h3>
                   <p className="text-sm text-[#a8ff3e] mb-1">
-                    Amity University — Greater Delhi Area, India
+                    {EDUCATION.institution} — {EDUCATION.location}
                   </p>
                   <p className="text-xs font-mono text-[#4a5568]">
-                    2023 — Present · In Progress
+                    {EDUCATION.period} · {EDUCATION.status}
                   </p>
                 </div>
               </div>

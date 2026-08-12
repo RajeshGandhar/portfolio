@@ -19,8 +19,28 @@ export interface GitHubRepo {
 
 const GITHUB_USERNAME = "RajeshGandhar";
 
-// Repos to surface first (pinned equivalent — GitHub API has no public pinned-repos endpoint)
-const PRIORITY_REPOS = ["vedaglows", "real-estate-marketplace", "portfolio"];
+// Curated allow-list. GitHub has no public pinned-repos endpoint, and
+// sorting by "recently updated" surfaced an empty repo and a
+// tic-tac-toe exercise alongside a 58-table marketplace — half the
+// grid undercutting the other half.
+//
+// Nothing is deleted from GitHub; this only decides what the
+// portfolio displays. Order here is display order.
+const FEATURED_REPOS = [
+  "vedaglows",
+  "gharbazzar",
+  "gharbazaar-landing-page",
+] as const;
+
+// Repos deliberately withheld from the portfolio, with the reason.
+// Kept explicit so the decision is reviewable rather than accidental.
+const EXCLUDED_REPOS: Record<string, string> = {
+  portfolio: "empty repository",
+  "veda-glow": "superseded predecessor of vedaglows",
+  "tik-tok-tak-game-gandhar-": "early learning exercise",
+  "tik-tak-tok-game-by-gandhar": "early learning exercise",
+  "tik-tok-game-": "early learning exercise",
+};
 
 export async function getPublicRepos(): Promise<GitHubRepo[]> {
   try {
@@ -42,21 +62,21 @@ export async function getPublicRepos(): Promise<GitHubRepo[]> {
     if (!res.ok) return [];
 
     const repos: GitHubRepo[] = await res.json();
+    const order = FEATURED_REPOS as readonly string[];
 
-    // Filter: exclude forks and archived repos
-    const owned = repos.filter((r) => !r.fork && !r.archived);
+    // Show only the curated repos: quality over quantity. A recruiter
+    // should not have to work out which two of six matter.
+    const featured = repos
+      .filter((r) => !r.fork && !r.archived)
+      // Belt and braces: even if a name is added to FEATURED_REPOS by
+      // mistake, an explicitly excluded repo never reaches the page.
+      .filter((r) => !(r.name.toLowerCase() in EXCLUDED_REPOS))
+      .filter((r) => order.includes(r.name.toLowerCase()))
+      .sort(
+        (a, b) => order.indexOf(a.name.toLowerCase()) - order.indexOf(b.name.toLowerCase())
+      );
 
-    // Sort: priority repos first, then by updated_at descending
-    owned.sort((a, b) => {
-      const aIdx = PRIORITY_REPOS.indexOf(a.name.toLowerCase());
-      const bIdx = PRIORITY_REPOS.indexOf(b.name.toLowerCase());
-      if (aIdx !== -1 && bIdx !== -1) return aIdx - bIdx;
-      if (aIdx !== -1) return -1;
-      if (bIdx !== -1) return 1;
-      return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
-    });
-
-    return owned.slice(0, 6);
+    return featured;
   } catch {
     return [];
   }

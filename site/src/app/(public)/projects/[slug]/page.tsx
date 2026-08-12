@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ExternalLink } from "lucide-react";
+import { FaGithub } from "react-icons/fa";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PROJECTS } from "@/data/projects";
 import type { TechnicalSection, ChallengeEntry, TechnicalDecision, DevelopmentStatusItem } from "@/data/projects";
+import { DEV_STATUS_CONFIG } from "@/data/status";
+import { ProjectGallery } from "@/components/sections/project-gallery";
 import { FadeIn, FadeInStagger, FadeInItem } from "@/components/ui/animate";
 
 // ============================================================
@@ -20,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = PROJECTS[slug];
   if (!project) return { title: "Project Not Found" };
   return {
-    title: project.title,
+    title: project.name,
     description: project.overview.slice(0, 155) + "…",
     alternates: { canonical: `/projects/${slug}` },
   };
@@ -34,11 +37,7 @@ export function generateStaticParams() {
 // STATUS COLORS
 // ============================================================
 
-const devStatusColor = {
-  COMPLETED: { color: "#22c55e", bg: "rgba(34,197,94,0.08)", label: "Completed" },
-  IN_DEVELOPMENT: { color: "#f59e0b", bg: "rgba(245,158,11,0.08)", label: "In Development" },
-  PLANNED: { color: "#4a5568", bg: "rgba(74,85,104,0.08)", label: "Planned" },
-};
+const devStatusColor = DEV_STATUS_CONFIG;
 
 // ============================================================
 // PAGE
@@ -65,7 +64,7 @@ export default async function ProjectCaseStudy({ params }: Props) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: project.title,
+    name: project.name,
     description: project.overview,
     url: `${SITE_URL}/projects/${slug}`,
     applicationCategory: "WebApplication",
@@ -101,7 +100,7 @@ export default async function ProjectCaseStudy({ params }: Props) {
           <StatusBadge status={project.status} />
         </div>
 
-        <h1 className="heading-lg text-[#f0f4f8] mb-5">{project.title}</h1>
+        <h1 className="heading-lg text-[#f0f4f8] mb-5">{project.name}</h1>
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[#8b95a1] mb-6">
           <span>
@@ -119,10 +118,26 @@ export default async function ProjectCaseStudy({ params }: Props) {
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 text-[#a8ff3e] hover:text-[#bfff6b] transition-colors"
             >
-              <ExternalLink size={13} /> Live Site
+              <ExternalLink size={13} />
+              {"Live Site"}
+            </a>
+          )}
+          {project.githubUrl && (
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 text-[#8b95a1] hover:text-[#a8ff3e] transition-colors"
+            >
+              <FaGithub size={13} /> Source
             </a>
           )}
         </div>
+
+        {/* Qualifies what the live link actually serves */}
+        {project.liveNote && (
+          <p className="text-xs text-[#4a5568] mb-6 -mt-2">{project.liveNote}</p>
+        )}
 
         {/* Status note for IN_DEVELOPMENT */}
         {project.statusNote && (
@@ -159,15 +174,33 @@ export default async function ProjectCaseStudy({ params }: Props) {
 
         <Divider />
 
-        {/* ── 02 Problem ── */}
-        <CaseSection number="02" label="Problem" title="The Problem">
+        {/* ── Visual proof, placed early: a recruiter should see the
+              product before reading three sections about it. ── */}
+        <CaseSection
+          number="02"
+          label="Screenshots"
+          title={project.media.length > 0 ? "What it looks like" : "Visual proof"}
+        >
+          <ProjectGallery
+            media={project.media}
+            pending={project.mediaPending}
+            projectName={project.name}
+            liveUrl={project.liveUrl}
+            liveNote={project.liveNote}
+          />
+        </CaseSection>
+
+        <Divider />
+
+        {/* ── 03 Problem ── */}
+        <CaseSection number="03" label="Problem" title="The Problem">
           <p className="body-lg text-[#8b95a1] leading-relaxed">{project.problem}</p>
         </CaseSection>
 
         <Divider />
 
         {/* ── 03 Role ── */}
-        <CaseSection number="03" label="Role" title="What I Built">
+        <CaseSection number="04" label="Role" title="What I Built">
           <FadeInStagger as="ul" className="space-y-3">
             {project.myRole.map((item) => (
               <FadeInItem key={item} as="li" className="flex items-start gap-3 text-[#8b95a1] body-lg">
@@ -181,7 +214,7 @@ export default async function ProjectCaseStudy({ params }: Props) {
         <Divider />
 
         {/* ── 04 Architecture ── */}
-        <CaseSection number="04" label="Architecture" title="System Architecture">
+        <CaseSection number="05" label="Architecture" title="System Architecture">
           <p className="text-[#8b95a1] leading-relaxed mb-6">{project.architecture.description}</p>
 
           {/* Flow diagram */}
@@ -229,7 +262,7 @@ export default async function ProjectCaseStudy({ params }: Props) {
         {/* ── 05 Development Status (IN_DEVELOPMENT only) ── */}
         {project.developmentStatus && project.developmentStatus.length > 0 && (
           <>
-            <CaseSection number="05" label="Build Status" title="What's Built vs In Progress">
+            <CaseSection number="06" label="Build Status" title="What's Built vs In Progress">
               <p className="text-sm text-[#8b95a1] leading-relaxed mb-6">
                 This project is in active development. The table below shows the current implementation
                 status of each system area.
@@ -244,7 +277,7 @@ export default async function ProjectCaseStudy({ params }: Props) {
         {project.technicalBreakdown && project.technicalBreakdown.length > 0 && (
           <>
             <CaseSection
-              number={project.developmentStatus ? "06" : "05"}
+              number={project.developmentStatus ? "07" : "06"}
               label="Technical Breakdown"
               title="System-by-System Engineering"
             >
@@ -262,7 +295,7 @@ export default async function ProjectCaseStudy({ params }: Props) {
         {project.challengesDetailed && project.challengesDetailed.length > 0 && (
           <>
             <CaseSection
-              number={project.developmentStatus ? "07" : "06"}
+              number={project.developmentStatus ? "08" : "07"}
               label="Challenges"
               title="Engineering Challenges & Solutions"
             >
@@ -276,7 +309,7 @@ export default async function ProjectCaseStudy({ params }: Props) {
         {project.technicalDecisions && project.technicalDecisions.length > 0 && (
           <>
             <CaseSection
-              number={project.developmentStatus ? "08" : "07"}
+              number={project.developmentStatus ? "09" : "08"}
               label="Decisions"
               title="Technical Decisions"
             >
@@ -293,7 +326,7 @@ export default async function ProjectCaseStudy({ params }: Props) {
         {project.deployment && (
           <>
             <CaseSection
-              number={project.developmentStatus ? "09" : "08"}
+              number={project.developmentStatus ? "10" : "09"}
               label="Deployment"
               title="Deployment & Infrastructure"
             >
@@ -317,7 +350,7 @@ export default async function ProjectCaseStudy({ params }: Props) {
         {project.learnings && project.learnings.length > 0 && (
           <>
             <CaseSection
-              number={project.developmentStatus ? "10" : "09"}
+              number={project.developmentStatus ? "11" : "10"}
               label="Learnings"
               title="What I Learned"
             >
@@ -340,7 +373,7 @@ export default async function ProjectCaseStudy({ params }: Props) {
         {project.futureImprovements && project.futureImprovements.length > 0 && (
           <>
             <CaseSection
-              number={project.developmentStatus ? "11" : "10"}
+              number={project.developmentStatus ? "12" : "11"}
               label="Next Steps"
               title="What I Would Build Next"
             >
@@ -367,10 +400,18 @@ export default async function ProjectCaseStudy({ params }: Props) {
             </Link>
           </Button>
           <div className="flex items-center gap-3">
+            {project.githubUrl && (
+              <Button variant="secondary" size="md" asChild>
+                <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
+                  <FaGithub size={14} /> View Source
+                </a>
+              </Button>
+            )}
             {project.liveUrl && (
               <Button variant="accent" size="md" asChild>
                 <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-                  <ExternalLink size={14} /> Visit Live Site
+                  <ExternalLink size={14} />
+                  {"Visit Live Site"}
                 </a>
               </Button>
             )}

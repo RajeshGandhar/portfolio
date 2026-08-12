@@ -4,86 +4,35 @@ import { ArrowLeft, Download, ExternalLink, FileText } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { FadeIn } from "@/components/ui/animate";
+import { RESUME_PROJECTS } from "@/data/projects";
+import { EXPERIENCE, PROFILE_SUMMARY, EDUCATION, RESUME_PDF_PATH } from "@/data/experience";
+import { PROJECT_STATUS_CONFIG } from "@/data/status";
 
 export const metadata: Metadata = {
   title: "Resume — Rajesh Gandhar",
   description:
-    "Resume of Rajesh Gandhar, Full Stack Commerce Engineer. Download PDF or view online.",
+    "Resume of Rajesh Gandhar — Full Stack Commerce Engineer. Experience, projects, technical skills and education.",
   alternates: {
     canonical: "/resume",
   },
 };
 
 // ============================================================
-// RESUME DATA — keep in sync with /experience page
+// RESUME DATA
+//
+// Experience, projects and education all come from the canonical
+// modules. Only the skills grouping — a resume-specific
+// presentation of data that lives in skills.ts — is declared here.
 // ============================================================
 
-const SUMMARY =
-  "Full Stack Commerce Engineer focused on building scalable eCommerce and marketplace platforms. Founder of VedaGlow — a D2C eCommerce platform built end-to-end. Studying BCA at Amity University. Targeting Full Stack Commerce Engineer roles in India by 2027.";
-
-const EXPERIENCE = [
-  {
-    role: "Founder & Full Stack Engineer",
-    company: "VedaGlow",
-    period: "March 2026 – Present",
-    location: "Greater Delhi Area, India · Remote",
-    type: "Product",
-    highlights: [
-      "Built complete D2C eCommerce platform end-to-end (product catalog, cart, checkout, order management, admin)",
-      "Designed and implemented custom cart engine with session persistence, product-level validation, and stock checks",
-      "Built secure checkout with address management and order confirmation flow",
-      "Implemented UPI-first payment workflow with order status tracking",
-      "Developed role-based admin panel for product, order, and customer management",
-      "Deployed on Vercel (frontend) + Railway (backend) with PostgreSQL via Neon",
-    ],
-  },
-  {
-    role: "Web Development Intern",
-    company: "Next Gen Software Hub Pvt. Ltd.",
-    period: "March 2025 – April 2025",
-    location: "India · Remote",
-    type: "Internship",
-    highlights: [
-      "Gained professional team-based development experience",
-      "Worked on frontend components and web application features",
-      "Exposed to agile workflow and professional code review practices",
-    ],
-  },
-];
-
-const PROJECTS = [
-  {
-    name: "VedaGlow",
-    url: "/projects/vedaglows",
-    description:
-      "D2C eCommerce platform — product catalog, cart, checkout, order management, UPI payments, admin panel.",
-    tech: ["Next.js", "Node.js", "PostgreSQL", "Prisma", "Razorpay"],
-    status: "Live",
-  },
-  {
-    name: "Real Estate Marketplace",
-    url: "/projects/real-estate-marketplace",
-    description:
-      "Property marketplace with university-based student housing discovery, multi-role auth, listing lifecycle management.",
-    tech: ["Next.js", "Node.js", "PostgreSQL", "Prisma", "JWT"],
-    status: "In Development",
-  },
-];
-
 const SKILLS = [
-  { category: "Frontend", items: "React, Next.js, TypeScript, Tailwind CSS" },
-  { category: "Backend", items: "Node.js, Express.js, REST API design" },
-  { category: "Database", items: "PostgreSQL, Prisma ORM, data modeling" },
-  { category: "Commerce", items: "Cart engines, checkout flows, order management, UPI/Razorpay" },
-  { category: "DevOps", items: "Vercel, Railway, Neon, Git, GitHub" },
+  { category: "Frontend", items: "React 19, Next.js 16, TanStack Start, TypeScript, Tailwind CSS v4" },
+  { category: "Backend", items: "Next.js route handlers, server functions, REST API design, Zod validation" },
+  { category: "Database", items: "PostgreSQL, Supabase, PostGIS, Row-Level Security, SQL migrations" },
+  { category: "Commerce", items: "Cart engines, checkout flows, Razorpay integration, order lifecycle, coupon engines" },
+  { category: "Quality", items: "Vitest, Playwright, GitHub Actions CI" },
+  { category: "Cloud", items: "Vercel, Supabase, Git, GitHub" },
 ];
-
-const EDUCATION = {
-  degree: "Bachelor of Computer Applications (BCA)",
-  institution: "Amity University",
-  location: "Greater Delhi Area, India",
-  period: "2023 – Present (Expected 2026)",
-};
 
 // ============================================================
 // PAGE
@@ -143,47 +92,55 @@ export default function ResumePage() {
               </div>
             </div>
 
-            {/* Download button */}
-            <div className="flex gap-3 shrink-0">
-              <Button variant="accent" size="sm" asChild>
-                <a
-                  href="/resume.pdf"
-                  download="Rajesh_Gandhar_Resume.pdf"
-                  className="flex items-center gap-2"
-                >
-                  <Download size={13} /> Download PDF
-                </a>
-              </Button>
-              <Button variant="secondary" size="sm" asChild>
-                <a
-                  href="/resume.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2"
-                >
-                  <FileText size={13} /> View PDF
-                </a>
-              </Button>
-            </div>
+            {/* Download actions — only rendered when a PDF exists */}
+            {RESUME_PDF_PATH && (
+              <div className="flex gap-3 shrink-0">
+                <Button variant="accent" size="sm" asChild>
+                  <a
+                    href={RESUME_PDF_PATH}
+                    download="Rajesh_Gandhar_Resume.pdf"
+                    className="flex items-center gap-2"
+                  >
+                    <Download size={13} /> Download PDF
+                  </a>
+                </Button>
+                <Button variant="secondary" size="sm" asChild>
+                  <a
+                    href={RESUME_PDF_PATH}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2"
+                  >
+                    <FileText size={13} /> View PDF
+                  </a>
+                </Button>
+              </div>
+            )}
           </div>
         </FadeIn>
 
-        {/* PDF notice — shown only if the file doesn't exist yet */}
-        <FadeIn delay={0.05} className="mb-6 p-4 rounded-xl border border-[rgba(245,158,11,0.2)] bg-[rgba(245,158,11,0.04)]">
-          <p className="text-xs text-[#f59e0b] leading-relaxed">
-            <span className="font-semibold">PDF version: </span>
-            Place your resume PDF at{" "}
-            <code className="font-mono bg-[rgba(255,255,255,0.05)] px-1.5 py-0.5 rounded">
-              /public/resume.pdf
-            </code>{" "}
-            to enable the download and view buttons above. The web version below is always current.
-          </p>
-        </FadeIn>
+        {/* Status note — replaces the download actions until a PDF exists */}
+        {!RESUME_PDF_PATH && (
+          <FadeIn delay={0.05} className="mb-6 p-4 rounded-xl border border-[rgba(255,255,255,0.08)] bg-[rgba(255,255,255,0.02)]">
+            <p className="text-xs text-[#8b95a1] leading-relaxed">
+              <span className="font-semibold text-[#f0f4f8]">
+                A downloadable PDF is being prepared.
+              </span>{" "}
+              The version below is complete and always current — it is generated
+              from the same data as the rest of this site. If you need a PDF copy
+              in the meantime,{" "}
+              <Link href="/contact" className="text-[#a8ff3e] hover:underline">
+                ask me directly
+              </Link>{" "}
+              and I&apos;ll send one over.
+            </p>
+          </FadeIn>
+        )}
 
         {/* ── Summary ────────────────────────────────────── */}
         <FadeIn delay={0.1}>
         <ResumeSection label="Summary">
-          <p className="text-sm text-[#8b95a1] leading-relaxed">{SUMMARY}</p>
+          <p className="text-sm text-[#8b95a1] leading-relaxed">{PROFILE_SUMMARY}</p>
         </ResumeSection>
         </FadeIn>
 
@@ -204,7 +161,7 @@ export default function ResumePage() {
                   </div>
                 </div>
                 <ul className="space-y-1.5">
-                  {job.highlights.map((h) => (
+                  {job.resumeHighlights.map((h) => (
                     <li key={h} className="flex items-start gap-2.5 text-sm text-[#8b95a1]">
                       <span className="text-[#a8ff3e] mt-0.5 shrink-0">·</span>
                       {h}
@@ -221,21 +178,45 @@ export default function ResumePage() {
         <FadeIn delay={0.2}>
         <ResumeSection label="Projects">
           <div className="space-y-6">
-            {PROJECTS.map((p) => (
+            {RESUME_PROJECTS.map((p) => (
               <div key={p.name}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                   <div className="flex items-center gap-3">
                     <h3 className="text-base font-semibold text-[#f0f4f8]">{p.name}</h3>
                     <span className="text-xs font-mono px-2 py-0.5 rounded border border-[rgba(168,255,62,0.2)] text-[#a8ff3e]">
-                      {p.status}
+                      {PROJECT_STATUS_CONFIG[p.status].label}
                     </span>
                   </div>
-                  <Link
-                    href={p.url}
-                    className="text-xs text-[#4a5568] hover:text-[#a8ff3e] transition-colors flex items-center gap-1"
-                  >
-                    Case Study <ExternalLink size={10} />
-                  </Link>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <Link
+                      href={p.href}
+                      className="text-xs text-[#4a5568] hover:text-[#a8ff3e] transition-colors flex items-center gap-1"
+                    >
+                      Case Study <ExternalLink size={10} />
+                    </Link>
+                    {p.githubUrl && (
+                      <a
+                        href={p.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs text-[#4a5568] hover:text-[#a8ff3e] transition-colors flex items-center gap-1"
+                        aria-label={`View ${p.name} source on GitHub`}
+                      >
+                        <FaGithub size={11} /> Source
+                      </a>
+                    )}
+                    {p.liveUrl && (
+                      <a
+                        href={p.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs text-[#4a5568] hover:text-[#a8ff3e] transition-colors flex items-center gap-1"
+                        aria-label={`Visit ${p.name}`}
+                      >
+                        <ExternalLink size={10} /> Live
+                      </a>
+                    )}
+                  </div>
                 </div>
                 <p className="text-sm text-[#8b95a1] mb-2 leading-relaxed">{p.description}</p>
                 <div className="flex flex-wrap gap-1.5">
@@ -279,22 +260,24 @@ export default function ResumePage() {
               <p className="text-sm text-[#a8ff3e]">{EDUCATION.institution}</p>
               <p className="text-xs text-[#4a5568] mt-0.5">{EDUCATION.location}</p>
             </div>
-            <p className="text-xs font-mono text-[#4a5568] shrink-0">{EDUCATION.period}</p>
+            <p className="text-xs font-mono text-[#4a5568] shrink-0">{`${EDUCATION.period} · ${EDUCATION.status}`}</p>
           </div>
         </ResumeSection>
         </FadeIn>
 
         {/* Bottom CTA */}
         <div className="mt-10 flex flex-wrap gap-3">
-          <Button variant="accent" size="md" asChild>
-            <a
-              href="/resume.pdf"
-              download="Rajesh_Gandhar_Resume.pdf"
-              className="flex items-center gap-2"
-            >
-              <Download size={14} /> Download PDF
-            </a>
-          </Button>
+          {RESUME_PDF_PATH && (
+            <Button variant="accent" size="md" asChild>
+              <a
+                href={RESUME_PDF_PATH}
+                download="Rajesh_Gandhar_Resume.pdf"
+                className="flex items-center gap-2"
+              >
+                <Download size={14} /> Download PDF
+              </a>
+            </Button>
+          )}
           <Button variant="secondary" size="md" asChild>
             <Link href="/contact" className="flex items-center gap-2">
               Get in Touch

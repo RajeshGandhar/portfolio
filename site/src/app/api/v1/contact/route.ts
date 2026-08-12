@@ -1,77 +1,102 @@
 import { NextRequest, NextResponse } from "next/server";
 import { contactSchema } from "@/lib/validations";
+import { prisma } from "@/lib/prisma";
+import { RateLimiter, getClientKey } from "@/lib/rate-limit";
 
-// In-memory rate limit store (use Redis in production)
-const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+// This endpoint previously validated the payload, logged it to the
+// server console and returned 200. Every message a visitor sent was
+// discarded while the UI reported "Message sent." Persistence is now
+// mandatory: the success response is only produced after the row is
+// committed.
 
-function getClientIp(req: NextRequest): string {
-  return (
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "unknown"
-  );
-}
+const contactLimiter = new RateLimiter({
+  max: Number(process.env.CONTACT_RATE_LIMIT_MAX || "3"),
+  windowMs: Number(process.env.CONTACT_RATE_LIMIT_WINDOW_MS || "3600000"),
+});
 
-function isRateLimited(ip: string): boolean {
-  const max = Number(process.env.CONTACT_RATE_LIMIT_MAX || "3");
-  const windowMs = Number(process.env.CONTACT_RATE_LIMIT_WINDOW_MS || "3600000");
-  const now = Date.now();
+export type ContactErrorCode =
+  | "VALIDATION_ERROR"
+  | "RATE_LIMITED"
+  | "SERVER_ERROR";
 
-  const entry = rateLimitMap.get(ip);
-  if (!entry || entry.resetAt < now) {
-    rateLimitMap.set(ip, { count: 1, resetAt: now + windowMs });
-    return false;
-  }
-  if (entry.count >= max) return true;
-  entry.count++;
-  return false;
+function fail(
+  code: ContactErrorCode,
+  error: string,
+  status: number,
+  extra?: Record<string, unknown>,
+  headers?: Record<string, string>
+) {
+  return NextResponse.json({ code, error, ...extra }, { status, headers });
 }
 
 export async function POST(req: NextRequest) {
+  const key = getClientKey(req.headers);
+
+  const gate = contactLimiter.check(key);
+  if (!gate.allowed) {
+    const retryAfterSec = gate.retryAfterSec ?? 3600;
+    return fail(
+      "RATE_LIMITED",
+      "You've sent several messages already. Please try again later, or email me directly.",
+      429,
+      { retryAfterSec },
+      { "Retry-After": String(retryAfterSec) }
+    );
+  }
+
+  let body: unknown;
   try {
-    const ip = getClientIp(req);
+    body = await req.json();
+  } catch {
+    return fail("VALIDATION_ERROR", "Invalid request body.", 400);
+  }
 
-    if (isRateLimited(ip)) {
-      return NextResponse.json(
-        { error: "Too many messages. Please try again later." },
-        { status: 429 }
-      );
-    }
+  const parsed = contactSchema.safeParse(body);
+  if (!parsed.success) {
+    // Field-level messages are safe to return: they come from our
+    // own schema, not from the database or the runtime.
+    return fail("VALIDATION_ERROR", "Please check the highlighted fields.", 400, {
+      fieldErrors: parsed.error.flatten().fieldErrors,
+    });
+  }
 
-    const body = await req.json();
+  const { name, email, company, message, honeypot } = parsed.data;
 
-    // Validate input
-    const result = contactSchema.safeParse(body);
-    if (!result.success) {
-      return NextResponse.json(
-        { error: "Invalid input", details: result.error.flatten() },
-        { status: 400 }
-      );
-    }
-
-    const { name, email, company, message, honeypot } = result.data;
-
-    // Honeypot check
-    if (honeypot && honeypot.length > 0) {
-      // Silently return success to bots
-      return NextResponse.json({ message: "Message received." }, { status: 200 });
-    }
-
-    // Store in database when Supabase is connected
-    // For now, log and attempt EmailJS notification
-    console.log("Contact form submission:", { name, email, company, message: message.slice(0, 100) });
-
-    // TODO: Store in DB via Prisma once DATABASE_URL is configured
-    // await prisma.contactMessage.create({
-    //   data: { name, email, company, message, ipAddress: ip, userAgent: req.headers.get('user-agent') || '' }
-    // });
-
+  // Honeypot: a bot filled the hidden field. Return the same shape a
+  // human would see so the bot learns nothing, but persist nothing
+  // and do not spend the sender's rate-limit budget.
+  if (honeypot && honeypot.length > 0) {
     return NextResponse.json({ message: "Message received." }, { status: 200 });
-  } catch (error) {
-    console.error("Contact form error:", error);
+  }
+
+  try {
+    const created = await prisma.contactMessage.create({
+      data: {
+        name,
+        email,
+        company: company || null,
+        message,
+        ipAddress: key === "unknown" ? null : key,
+        userAgent: req.headers.get("user-agent")?.slice(0, 512) ?? null,
+      },
+      select: { id: true },
+    });
+
+    // Only count against the limit once a message is genuinely
+    // stored, so a database outage cannot burn a visitor's quota.
+    contactLimiter.recordFailure(key);
+
     return NextResponse.json(
-      { error: "Internal server error." },
-      { status: 500 }
+      { message: "Message received.", id: created.id },
+      { status: 200 }
+    );
+  } catch (error) {
+    // Log the real cause server-side; return nothing internal.
+    console.error("[contact] Failed to persist message:", error);
+    return fail(
+      "SERVER_ERROR",
+      "We couldn't save your message right now. Please email me directly at rajeshgandhar303@gmail.com.",
+      503
     );
   }
 }

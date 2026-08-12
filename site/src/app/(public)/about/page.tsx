@@ -5,6 +5,7 @@ import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { SKILL_GROUPS } from "@/data/skills";
+import { CAPABILITY_SOLID } from "@/data/status";
 import { getPublicRepos, formatRepoDate, getLangColor } from "@/lib/github";
 import { FadeIn, FadeInStagger, FadeInItem } from "@/components/ui/animate";
 
@@ -17,12 +18,7 @@ export const metadata: Metadata = {
   },
 };
 
-const STATUS_STYLES = {
-  BUILT: { label: "Built", color: "#a8ff3e", bg: "rgba(168,255,62,0.08)", border: "rgba(168,255,62,0.2)" },
-  EXPERIENCED: { label: "Experienced", color: "#39ff8e", bg: "rgba(57,255,142,0.08)", border: "rgba(57,255,142,0.2)" },
-  LEARNING: { label: "Learning", color: "#f59e0b", bg: "rgba(245,158,11,0.08)", border: "rgba(245,158,11,0.2)" },
-  PLANNED: { label: "Planned", color: "#4a5568", bg: "rgba(74,85,104,0.08)", border: "rgba(74,85,104,0.15)" },
-};
+const STATUS_STYLES = CAPABILITY_SOLID;
 
 export default async function AboutPage() {
   const repos = await getPublicRepos();
@@ -150,7 +146,7 @@ export default async function AboutPage() {
                   <div className="flex items-start gap-2.5">
                     <span className="text-[#f59e0b] mt-0.5 shrink-0">↗</span>
                     <span className="text-[#8b95a1]">
-                      Developing a Real Estate Marketplace with university-based student housing
+                      Building GharBazaar — a property marketplace with university-based student housing
                     </span>
                   </div>
                   <div className="flex items-start gap-2.5">

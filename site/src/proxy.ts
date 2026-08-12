@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
+import { JWT_SECRET } from "@/lib/jwt-secret";
 
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "change-this-secret-in-production"
-);
+
 
 const ADMIN_PATHS = ["/admin"];
 const PUBLIC_ADMIN_PATHS = ["/login"];
@@ -27,7 +26,15 @@ export async function proxy(req: NextRequest) {
   }
 
   try {
-    await jwtVerify(token, JWT_SECRET);
+    const { payload } = await jwtVerify(token, JWT_SECRET);
+
+    // Only an access token issued to an admin may reach /admin/*.
+    if (payload.type !== "access" || payload.role !== "admin") {
+      const response = NextResponse.redirect(new URL("/login", req.url));
+      response.cookies.delete("access_token");
+      return response;
+    }
+
     return NextResponse.next();
   } catch {
     // Token invalid or expired — redirect to login

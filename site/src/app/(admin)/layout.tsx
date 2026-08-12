@@ -1,10 +1,13 @@
 import React from "react";
+import { AdminSessionKeeper } from "@/components/admin/session-keeper";
 
 // Admin layout — no public Navbar/Footer
 // Auth check is handled by proxy
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[#080b0f]">
+      {/* Renders nothing; keeps the 15-minute access token alive. */}
+      <AdminSessionKeeper />
       {/* Admin sidebar + content */}
       <div className="flex min-h-screen">
         {/* Sidebar */}

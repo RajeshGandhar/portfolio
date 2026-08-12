@@ -17,7 +17,7 @@ const PLANNED_TOPICS = [
     topics: [
       "How I built VedaGlow's checkout flow — decisions and tradeoffs",
       "Building a cart engine: persistence, validation, and edge cases",
-      "UPI payment flows for Indian D2C brands — what Shopify doesn't tell you",
+      "Split advance-payment and COD — designing checkout for Indian D2C",
     ],
   },
   {
@@ -41,7 +41,7 @@ const PLANNED_TOPICS = [
     topics: [
       "Optimizing a React eCommerce frontend for Core Web Vitals",
       "API design patterns I've learned building commerce products",
-      "PostgreSQL vs MongoDB for eCommerce — a real-world comparison",
+      "Row-Level Security as an authorization boundary — what it changed for me",
     ],
   },
 ];
@@ -72,7 +72,7 @@ export default function WritingPage() {
               No articles published yet.
             </h2>
             <p className="text-sm text-[#8b95a1] leading-relaxed max-w-md mx-auto">
-              I&apos;m focused on building VedaGlow and the Real Estate Marketplace right now.
+              I&apos;m focused on building VedaGlow and GharBazaar right now.
               Writing will follow once I have more real-world experience and decisions worth sharing.
             </p>
           </FadeIn>

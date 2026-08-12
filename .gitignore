@@ -1,0 +1,22 @@
+# Repository-wide safety net.
+# Each app has its own .gitignore; these rules ensure an env file
+# can never be committed from anywhere in the tree, including new
+# directories added later.
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build output
+.next/
+dist/
+out/
+build/
+
+# Local tooling
+*.tsbuildinfo
+.DS_Store

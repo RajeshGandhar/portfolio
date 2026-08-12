@@ -1,8 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
 import { withAuth, successResponse, errorResponse } from "@/lib/api-auth";
 import { prisma } from "@/lib/prisma";
 
-export const GET = withAuth(async (_req: NextRequest) => {
+export const GET = withAuth(async () => {
   try {
     const [
       totalProjects,

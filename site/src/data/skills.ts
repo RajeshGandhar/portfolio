@@ -1,15 +1,22 @@
 // ============================================================
-// SKILLS DATA
-// Levels are based on actual project experience.
-// Do not inflate — accuracy matters for credibility.
+// SKILLS
 //
-// BUILT          — Used in production (VedaGlow or Real Estate)
-// EXPERIENCED    — Used in a real project or professional context
-// LEARNING       — Actively studying/building with
-// PLANNED        — Intend to learn next
+// Levels are graded against verified repository evidence, not
+// self-assessment. See CANONICAL_TRUTH_MAP.md §3 for the
+// evidence behind each entry.
+//
+// BUILT        — shipped in VedaGlow, GharBazaar or this portfolio
+// EXPERIENCED  — used in a real project, not yet load-bearing
+// LEARNING     — actively studying and building with
+// PLANNED      — intend to learn next
+//
+// Anything not evidenced in a repository must not be marked BUILT.
 // ============================================================
 
-export type SkillStatus = "BUILT" | "EXPERIENCED" | "LEARNING" | "PLANNED";
+import type { CapabilityStatus } from "@/data/status";
+import { PROJECT_NAMES } from "@/data/projects";
+
+export type SkillStatus = CapabilityStatus;
 
 export interface Skill {
   name: string;
@@ -23,70 +30,92 @@ export interface SkillGroup {
   skills: Skill[];
 }
 
+const VG = PROJECT_NAMES.vedaglows;
+const GB = PROJECT_NAMES.gharbazaar;
+const BOTH = `${VG} + ${GB}`;
+
 export const SKILL_GROUPS: SkillGroup[] = [
   {
     category: "Frontend",
     description: "UI engineering and browser-side development",
     skills: [
-      { name: "React", status: "BUILT", note: "VedaGlow + Real Estate" },
-      { name: "Vite", status: "BUILT", note: "VedaGlow" },
-      { name: "Next.js", status: "EXPERIENCED", note: "This portfolio" },
-      { name: "TanStack Router", status: "BUILT", note: "VedaGlow" },
-      { name: "TypeScript", status: "EXPERIENCED" },
-      { name: "JavaScript (ES6+)", status: "BUILT" },
-      { name: "HTML5 / CSS3", status: "BUILT" },
-      { name: "Tailwind CSS", status: "BUILT" },
-      { name: "React Hook Form", status: "EXPERIENCED" },
-      { name: "Framer Motion", status: "LEARNING" },
+      { name: "React 19", status: "BUILT", note: BOTH },
+      { name: "Next.js 16", status: "BUILT", note: `${GB} + portfolio` },
+      { name: "TanStack Start", status: "BUILT", note: VG },
+      { name: "TypeScript", status: "BUILT", note: BOTH },
+      { name: "Vite", status: "BUILT", note: VG },
+      { name: "Tailwind CSS v4", status: "BUILT", note: BOTH },
+      { name: "Radix UI / shadcn", status: "BUILT", note: BOTH },
+      { name: "React Hook Form", status: "BUILT", note: BOTH },
+      { name: "Framer Motion", status: "BUILT", note: `${GB} + portfolio` },
+      { name: "Zustand", status: "BUILT", note: VG },
+      { name: "TanStack Query", status: "EXPERIENCED", note: VG },
     ],
   },
   {
     category: "Backend",
     description: "Server-side engineering and API design",
     skills: [
-      { name: "Node.js", status: "BUILT", note: "VedaGlow API" },
-      { name: "Express.js", status: "BUILT", note: "VedaGlow API" },
-      { name: "REST API Design", status: "BUILT" },
-      { name: "JWT Authentication", status: "BUILT" },
-      { name: "Zod (Validation)", status: "EXPERIENCED" },
-      { name: "bcrypt", status: "BUILT" },
+      { name: "Node.js", status: "BUILT" },
+      { name: "Next.js Route Handlers", status: "BUILT", note: `${GB} — 59 routes` },
+      { name: "TanStack server functions", status: "BUILT", note: VG },
+      { name: "REST API design", status: "BUILT", note: BOTH },
+      { name: "Zod validation", status: "BUILT", note: BOTH },
+      { name: "JWT (jose)", status: "BUILT", note: "This portfolio" },
+      { name: "bcrypt", status: "BUILT", note: "This portfolio" },
+      { name: "Scheduled jobs / crons", status: "BUILT", note: GB },
     ],
   },
   {
     category: "Database",
-    description: "Data modeling and storage",
+    description: "Data modelling, security and storage",
     skills: [
-      { name: "MongoDB", status: "BUILT", note: "VedaGlow" },
-      { name: "PostgreSQL", status: "EXPERIENCED", note: "Real Estate + this portfolio" },
-      { name: "Prisma ORM", status: "EXPERIENCED" },
-      { name: "Supabase", status: "EXPERIENCED" },
+      { name: "PostgreSQL", status: "BUILT", note: "68 tables across both products" },
+      { name: "Supabase", status: "BUILT", note: `${BOTH} — Postgres, Auth, Storage` },
+      { name: "Row-Level Security", status: "BUILT", note: "155 policies" },
+      { name: "SQL migrations", status: "BUILT", note: "19 migrations across both" },
+      { name: "PostGIS", status: "BUILT", note: GB },
+      { name: "Database triggers & functions", status: "BUILT", note: GB },
+      { name: "Prisma ORM", status: "LEARNING", note: "This portfolio" },
     ],
   },
   {
     category: "Commerce Systems",
     description: "eCommerce and marketplace engineering",
     skills: [
-      { name: "Product Catalog", status: "BUILT", note: "VedaGlow" },
-      { name: "Cart Engine", status: "BUILT", note: "VedaGlow" },
-      { name: "Checkout Flow", status: "BUILT", note: "VedaGlow" },
-      { name: "Order Management", status: "BUILT", note: "VedaGlow" },
-      { name: "Coupon / Pricing Engine", status: "BUILT", note: "VedaGlow" },
-      { name: "UPI Payment Flow", status: "BUILT", note: "VedaGlow" },
-      { name: "Admin Dashboard", status: "BUILT", note: "VedaGlow + Portfolio" },
-      { name: "Property Marketplace", status: "EXPERIENCED", note: "Real Estate" },
+      { name: "Product Catalog", status: "BUILT", note: VG },
+      { name: "Cart Engine", status: "BUILT", note: VG },
+      { name: "Checkout Flow", status: "BUILT", note: VG },
+      { name: "Razorpay Integration", status: "BUILT", note: `${VG} — signature verified` },
+      { name: "Order Management", status: "BUILT", note: `${VG} — six-state lifecycle` },
+      { name: "Coupon / Pricing Engine", status: "BUILT", note: VG },
+      { name: "Admin Dashboard", status: "BUILT", note: BOTH },
+      { name: "Marketplace Architecture", status: "BUILT", note: `${GB} — multi-role, KYC` },
+      { name: "Subscriptions & Billing", status: "BUILT", note: GB },
+      { name: "Inventory Concurrency", status: "LEARNING" },
+      { name: "Returns & Refunds", status: "LEARNING" },
       { name: "Multi-Vendor Architecture", status: "PLANNED" },
-      { name: "Payment Gateway (Razorpay)", status: "LEARNING" },
+    ],
+  },
+  {
+    category: "Quality & Delivery",
+    description: "Testing, automation and release engineering",
+    skills: [
+      { name: "Vitest", status: "BUILT", note: `${GB} — 196 unit tests` },
+      { name: "Playwright (E2E)", status: "BUILT", note: GB },
+      { name: "GitHub Actions CI", status: "EXPERIENCED", note: `${GB} — pipeline configured` },
+      { name: "ESLint / Prettier", status: "BUILT" },
+      { name: "Docker", status: "PLANNED" },
     ],
   },
   {
     category: "Cloud & Deployment",
     description: "Infrastructure and deployment",
     skills: [
-      { name: "Vercel", status: "BUILT", note: "VedaGlow" },
-      { name: "Supabase (Storage)", status: "EXPERIENCED" },
-      { name: "MongoDB Atlas", status: "BUILT" },
+      { name: "Vercel", status: "BUILT", note: BOTH },
+      { name: "Supabase Storage", status: "BUILT", note: BOTH },
       { name: "Git / GitHub", status: "BUILT" },
-      { name: "Docker", status: "LEARNING" },
+      { name: "Vercel Analytics", status: "BUILT", note: GB },
     ],
   },
   {
@@ -99,26 +128,16 @@ export const SKILL_GROUPS: SkillGroup[] = [
       { name: "Semantic Search", status: "PLANNED" },
     ],
   },
-  {
-    category: "Tools",
-    description: "Development tooling and workflow",
-    skills: [
-      { name: "VS Code", status: "BUILT" },
-      { name: "Postman / API Testing", status: "BUILT" },
-      { name: "ESLint / Prettier", status: "BUILT" },
-      { name: "npm / pnpm", status: "BUILT" },
-    ],
-  },
 ];
 
-// Flat list of featured skills for homepage/quick-view
+/** Flat list for compact surfaces. */
 export const FEATURED_SKILLS: { name: string; category: string }[] = [
-  { name: "React", category: "Frontend" },
-  { name: "Node.js", category: "Backend" },
+  { name: "React 19", category: "Frontend" },
+  { name: "Next.js 16", category: "Frontend" },
   { name: "TypeScript", category: "Frontend" },
-  { name: "MongoDB", category: "Database" },
   { name: "PostgreSQL", category: "Database" },
-  { name: "Next.js", category: "Frontend" },
-  { name: "REST APIs", category: "Backend" },
-  { name: "Vercel", category: "Cloud" },
+  { name: "Supabase", category: "Database" },
+  { name: "PostGIS", category: "Database" },
+  { name: "Razorpay", category: "Commerce" },
+  { name: "Vitest", category: "Quality" },
 ];

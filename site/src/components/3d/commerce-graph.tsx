@@ -111,7 +111,7 @@ function ParticleField({ scrollProgress }: ParticleFieldProps) {
   const meshRef = useRef<THREE.InstancedMesh>(null!);
   const groupRef = useRef<THREE.Group>(null!);
 
-  const particles = useMemo(generateParticles, []);
+  const particles = useMemo(() => generateParticles(), []);
   const connections = useMemo(() => generateConnections(particles), [particles]);
 
   const dummy = useMemo(() => new THREE.Object3D(), []);

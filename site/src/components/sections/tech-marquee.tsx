@@ -9,24 +9,24 @@
 import { useReducedMotion } from "framer-motion";
 
 const TECH_ITEMS = [
-  "Next.js",
-  "React",
+  "React 19",
+  "Next.js 16",
+  "TanStack Start",
   "TypeScript",
-  "Node.js",
   "PostgreSQL",
-  "MongoDB",
-  "Prisma",
-  "Tailwind CSS",
-  "Express",
-  "REST APIs",
-  "JWT Auth",
+  "Supabase",
+  "Row-Level Security",
+  "PostGIS",
+  "Razorpay",
   "Zod",
-  "Three.js",
+  "Tailwind CSS",
+  "Vitest",
+  "Playwright",
+  "GitHub Actions",
   "Framer Motion",
+  "Three.js",
   "GSAP",
   "Vercel",
-  "Git",
-  "Cloudinary",
 ];
 
 function MarqueeTrack({ reverse }: { reverse?: boolean }) {

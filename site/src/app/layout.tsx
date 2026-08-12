@@ -111,9 +111,11 @@ const jsonLdPerson = {
     "Marketplace Systems",
     "Full Stack Development",
     "React",
-    "Node.js",
-    "MongoDB",
+    "Next.js",
+    "TypeScript",
     "PostgreSQL",
+    "Supabase",
+    "Razorpay",
   ],
 };
 

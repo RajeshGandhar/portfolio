@@ -136,7 +136,7 @@ export default function RoadmapPage() {
           />
           <FadeIn className="mt-8 space-y-5 text-sm text-[#8b95a1] leading-relaxed">
             <p>
-              My current work — VedaGlow and the Real Estate Marketplace — covers the core of
+              My current work — VedaGlow and GharBazaar — covers the core of
               single-vendor eCommerce and marketplace systems. The next natural step is to
               understand the complexity that emerges when you scale: multiple vendors, more
               sophisticated inventory, commission systems, and AI-driven discovery.
@@ -191,7 +191,7 @@ export default function RoadmapPage() {
                 <span className="text-xs font-mono text-[#f59e0b]">In Development</span>
               </div>
               <h3 className="text-base font-semibold text-[#f0f4f8] mb-1">
-                Real Estate Marketplace
+                GharBazaar
               </h3>
               <p className="text-sm text-[#8b95a1] mb-3">
                 Property marketplace with university-based student housing discovery.

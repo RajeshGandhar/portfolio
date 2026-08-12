@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import type { ProjectStatus } from "@/types";
+import { PROJECT_STATUS_CONFIG } from "@/data/status";
 
 interface BadgeProps {
   children: React.ReactNode;
@@ -39,15 +40,8 @@ interface StatusBadgeProps {
   className?: string;
 }
 
-const STATUS_CONFIG: Record<ProjectStatus, { label: string; variant: BadgeProps["variant"]; dot: string }> = {
-  COMPLETED: { label: "Live", variant: "success", dot: "bg-[#22c55e]" },
-  IN_DEVELOPMENT: { label: "In Development", variant: "warning", dot: "bg-[#f59e0b]" },
-  PLANNED: { label: "Planned", variant: "muted", dot: "bg-[#4a5568]" },
-  ARCHIVED: { label: "Archived", variant: "muted", dot: "bg-[#4a5568]" },
-};
-
 export function StatusBadge({ status, className }: StatusBadgeProps) {
-  const config = STATUS_CONFIG[status];
+  const config = PROJECT_STATUS_CONFIG[status];
   return (
     <Badge variant={config.variant} className={className}>
       <span className={cn("w-1.5 h-1.5 rounded-full", config.dot)} />

@@ -4,13 +4,14 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
+import { FaGithub } from "react-icons/fa";
 import { ALL_PROJECTS, EXPERIMENTS } from "@/data/projects";
 import { FadeIn, FadeInStagger, FadeInItem, TiltCard } from "@/components/ui/animate";
 
 export const metadata: Metadata = {
   title: "Projects",
   description:
-    "Real-world eCommerce and marketplace projects by Rajesh Gandhar — VedaGlow D2C platform, Real Estate Marketplace, and more.",
+    "Real-world eCommerce and marketplace projects by Rajesh Gandhar — VedaGlow, a live D2C commerce platform, and GharBazaar, a property marketplace.",
 };
 
 export default function ProjectsPage() {
@@ -39,7 +40,7 @@ export default function ProjectsPage() {
                     <div>
                       <p className="label-mono text-[#4a5568] mb-1">{project.category}</p>
                       <h2 className="text-xl font-semibold text-[#f0f4f8] group-hover:text-[#a8ff3e] transition-colors">
-                        {project.title}
+                        {project.name}
                       </h2>
                     </div>
                     <StatusBadge status={project.status} />
@@ -67,8 +68,26 @@ export default function ProjectsPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center gap-1.5 text-xs text-[#8b95a1] hover:text-[#a8ff3e] transition-colors"
+                        aria-label={
+                          project.liveNote
+                            ? `Visit ${project.name} — ${project.liveNote}`
+                            : `Visit ${project.name} live site`
+                        }
+                        title={project.liveNote}
                       >
-                        <ExternalLink size={12} /> Live Site
+                        <ExternalLink size={12} />{" "}
+                        {"Live Site"}
+                      </a>
+                    )}
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1.5 text-xs text-[#8b95a1] hover:text-[#a8ff3e] transition-colors"
+                        aria-label={`View ${project.name} source on GitHub`}
+                      >
+                        <FaGithub size={12} /> Source
                       </a>
                     )}
                   </div>

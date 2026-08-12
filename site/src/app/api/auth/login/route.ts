@@ -1,87 +1,82 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { signToken, setAuthCookies, isAdminEmail } from "@/lib/auth";
+import { signToken, isAdminEmail, getAdminPasswordHash } from "@/lib/auth";
 import { loginSchema } from "@/lib/validations";
+import { RateLimiter, getClientKey } from "@/lib/rate-limit";
 
-// In-memory rate limiting (use Redis in production)
-const loginAttempts = new Map<string, { count: number; lockedUntil: number }>();
+// Keyed on client IP only — never on the submitted email. Keying
+// on identity would let an attacker rotate the email to reset the
+// limit, and would leak account existence through differing
+// lockout behaviour.
+const loginLimiter = new RateLimiter({
+  max: Number(process.env.LOGIN_RATE_LIMIT_MAX || "5"),
+  windowMs: Number(process.env.LOGIN_RATE_LIMIT_WINDOW_MS || "900000"),
+});
 
-function getClientIp(req: NextRequest): string {
-  return (
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "unknown"
+function lockedResponse(retryAfterSec: number): NextResponse {
+  return NextResponse.json(
+    {
+      error: `Too many login attempts. Try again in ${retryAfterSec} seconds.`,
+      code: "RATE_LIMITED",
+    },
+    { status: 429, headers: { "Retry-After": String(retryAfterSec) } }
   );
 }
 
-function checkRateLimit(ip: string): { allowed: boolean; retryAfter?: number } {
-  const max = Number(process.env.LOGIN_RATE_LIMIT_MAX || "5");
-  const windowMs = Number(process.env.LOGIN_RATE_LIMIT_WINDOW_MS || "900000");
-  const now = Date.now();
-
-  const entry = loginAttempts.get(ip);
-
-  if (entry?.lockedUntil && entry.lockedUntil > now) {
-    return { allowed: false, retryAfter: Math.ceil((entry.lockedUntil - now) / 1000) };
-  }
-
-  if (!entry || entry.lockedUntil <= now) {
-    loginAttempts.set(ip, { count: 1, lockedUntil: 0 });
-    return { allowed: true };
-  }
-
-  entry.count++;
-
-  if (entry.count >= max) {
-    entry.lockedUntil = now + windowMs;
-    return { allowed: false, retryAfter: Math.ceil(windowMs / 1000) };
-  }
-
-  return { allowed: true };
+/** Uniform failure — never distinguishes unknown email from wrong password. */
+function invalidCredentials(): NextResponse {
+  return NextResponse.json(
+    { error: "Invalid credentials.", code: "INVALID_CREDENTIALS" },
+    { status: 401 }
+  );
 }
 
 export async function POST(req: NextRequest) {
-  const ip = getClientIp(req);
-  const { allowed, retryAfter } = checkRateLimit(ip);
+  const key = getClientKey(req.headers);
 
-  if (!allowed) {
-    return NextResponse.json(
-      { error: `Too many login attempts. Try again in ${retryAfter} seconds.` },
-      {
-        status: 429,
-        headers: { "Retry-After": String(retryAfter) },
-      }
-    );
-  }
+  // Check before doing any work — a locked client gets no signal
+  // about whether its credentials would have been valid.
+  const gate = loginLimiter.check(key);
+  if (!gate.allowed) return lockedResponse(gate.retryAfterSec ?? 60);
 
   try {
     const body = await req.json();
-    const result = loginSchema.safeParse(body);
+    const parsed = loginSchema.safeParse(body);
 
-    if (!result.success) {
-      return NextResponse.json({ error: "Invalid credentials." }, { status: 400 });
+    if (!parsed.success) {
+      // A malformed payload still counts as an attempt, so the
+      // endpoint cannot be probed for free with junk bodies.
+      const after = loginLimiter.recordFailure(key);
+      if (!after.allowed) return lockedResponse(after.retryAfterSec ?? 60);
+      return invalidCredentials();
     }
 
-    const { email, password } = result.data;
+    const { email, password } = parsed.data;
+    // Validated, not just present — see getAdminPasswordHash().
+    const passwordHash = getAdminPasswordHash();
 
-    // Check admin email
-    if (!isAdminEmail(email)) {
-      return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
-    }
-
-    // Check password hash
-    const passwordHash = process.env.ADMIN_PASSWORD_HASH;
     if (!passwordHash) {
-      console.error("ADMIN_PASSWORD_HASH environment variable not set.");
-      return NextResponse.json({ error: "Admin not configured." }, { status: 500 });
+      return NextResponse.json(
+        { error: "Authentication is not configured.", code: "SERVER_ERROR" },
+        { status: 500 }
+      );
     }
 
-    const passwordValid = await bcrypt.compare(password, passwordHash);
-    if (!passwordValid) {
-      return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
+    // Always run the bcrypt comparison, even for a non-admin email,
+    // so response timing does not reveal whether the email matched.
+    const emailMatches = isAdminEmail(email);
+    const passwordMatches = await bcrypt.compare(password, passwordHash);
+
+    if (!emailMatches || !passwordMatches) {
+      const after = loginLimiter.recordFailure(key);
+      if (!after.allowed) return lockedResponse(after.retryAfterSec ?? 60);
+      return invalidCredentials();
     }
 
-    // Issue tokens
+    // Success clears the budget, so a legitimate admin who mistypes
+    // a few times is never locked out once they get it right.
+    loginLimiter.reset(key);
+
     const payload = { sub: "admin", email, role: "admin" };
     const [accessToken, refreshToken] = await Promise.all([
       signToken(payload, "access"),
@@ -90,7 +85,6 @@ export async function POST(req: NextRequest) {
 
     const response = NextResponse.json({ message: "Authenticated." }, { status: 200 });
 
-    // Set cookies via response (edge-compatible)
     response.cookies.set("access_token", accessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -107,12 +101,12 @@ export async function POST(req: NextRequest) {
       path: "/api/auth",
     });
 
-    // Reset rate limit on success
-    loginAttempts.delete(ip);
-
     return response;
   } catch (error) {
-    console.error("Login error:", error);
-    return NextResponse.json({ error: "Internal server error." }, { status: 500 });
+    console.error("[auth] Login error:", error);
+    return NextResponse.json(
+      { error: "Something went wrong. Please try again.", code: "SERVER_ERROR" },
+      { status: 500 }
+    );
   }
 }
